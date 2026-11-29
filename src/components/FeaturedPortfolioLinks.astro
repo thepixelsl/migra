@@ -16,12 +16,33 @@ type FeaturedPortfolioLink = {
   image: ImageMetadata;
   alt: string;
   imagePosition?: string;
+  summary?: string;
   serviceType: string;
 };
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "https://artbild-fotografie.de";
 
 const links: FeaturedPortfolioLink[] = [
+  {
+    title: "Standesamtliche Trauung in Altona",
+    href: "/gallery/standesamtliche-trauung-standesamt-altona-hochzeitsfotograf-hamburg/",
+    location: "Hamburg-Altona",
+    image: standesamtAltona,
+    alt: "Standesamtliche Trauung im Standesamt Hamburg-Altona",
+    imagePosition: "center center",
+    summary: "Trauung, Gratulationen und Gruppenfotos",
+    serviceType: "Standesamtliche Hochzeitsfotografie",
+  },
+  {
+    title: "Hochzeit im Hotel Atlantic",
+    href: "/gallery/traumhochzeit-in-hamburg/",
+    location: "Hamburg",
+    image: traumhochzeitHamburg,
+    alt: "Brautpaar bei einem innigen Portrait an der Hamburger Alster",
+    imagePosition: "center center",
+    summary: "Getting Ready, Paarbilder an der Alster und Hochzeitstorte",
+    serviceType: "Hochzeitsreportage",
+  },
   {
     title: "Hochzeitsgalerien",
     href: "/gallery-category/hochzeit/",
@@ -48,24 +69,6 @@ const links: FeaturedPortfolioLink[] = [
     alt: "Verlobungsshooting am Elbstrand in Hamburg",
     imagePosition: "center center",
     serviceType: "Verlobungsshooting",
-  },
-  {
-    title: "Standesamtliche Trauung in Altona",
-    href: "/gallery/standesamtliche-trauung-standesamt-altona-hochzeitsfotograf-hamburg/",
-    location: "Hamburg-Altona",
-    image: standesamtAltona,
-    alt: "Standesamtliche Trauung im Standesamt Hamburg-Altona",
-    imagePosition: "center center",
-    serviceType: "Standesamtliche Hochzeitsfotografie",
-  },
-  {
-    title: "Traumhochzeit in Hamburg",
-    href: "/gallery/traumhochzeit-in-hamburg/",
-    location: "Hamburg",
-    image: traumhochzeitHamburg,
-    alt: "Brautpaar bei einem innigen Portrait an der Hamburger Alster",
-    imagePosition: "center center",
-    serviceType: "Hochzeitsreportage",
   },
   {
     title: "Bräutigam im Barberhouse Hamburg",
@@ -237,7 +240,7 @@ const schema = {
           ))}
         </div>
         <div class="flo-featured-links-1__links-title-wrap">
-          <p class="flo-featured-links-1__title" id="featured-portfolio-title">Portfolio</p>
+          <h2 class="flo-featured-links-1__title" id="featured-portfolio-title">Hochzeitsreportagen in Hamburg</h2>
           <p class="visually-hidden" id="featured-portfolio-copy">
             Ausgewählte Galerien von Artbild-Fotografie mit Hochzeitsfotografie und Paarshootings in Hamburg, Altona, am Elbstrand und auf Mallorca.
           </p>
@@ -265,7 +268,7 @@ const schema = {
                   data-position={`featured_portfolio_${index + 1}`}
                 >
                     <span>{entry.title}</span>
-                    {location && <small>{location}</small>}
+                    {entry.summary ? <small class="featured-portfolio-summary">{entry.summary}</small> : location && <small>{location}</small>}
                   </a>
                 </li>
               );
@@ -276,3 +279,24 @@ const schema = {
     </section>
   </div>
 </div>
+
+<style>
+  .flo-featured-links-1__title {
+    letter-spacing: .18em;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .flo-featured-links-1__link:has(.featured-portfolio-summary) {
+    color: #4c535f;
+  }
+
+  .flo-featured-links-1__link .featured-portfolio-summary {
+    color: #66615c;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    text-transform: none;
+    text-wrap: balance;
+  }
+</style>

@@ -24,7 +24,9 @@ test("loads the featured portfolio image on touch tablets", async ({ browser }) 
     const activeImage = featuredBlock.locator("[data-featured-media='0'] img");
     await featuredBlock.scrollIntoViewIfNeeded();
     await expect(featuredBlock.locator("[data-featured-link].hovered"))
-      .toHaveAttribute("href", "/gallery-category/hochzeit/");
+      .toHaveAttribute("href", "/gallery/standesamtliche-trauung-standesamt-altona-hochzeitsfotograf-hamburg/");
+    await expect(featuredBlock.locator("[data-featured-link]").nth(1))
+      .toHaveAttribute("href", "/gallery/traumhochzeit-in-hamburg/");
     await expect(activeImage).toBeVisible();
     await expect.poll(() => activeImage.evaluate((image: HTMLImageElement) => ({
       complete: image.complete,
@@ -37,7 +39,7 @@ test("loads the featured portfolio image on touch tablets", async ({ browser }) 
     });
     expect(await activeImage.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
-    await expect(activeImage).toHaveAttribute("src", /ART_4632/);
+    await expect(activeImage).toHaveAttribute("src", /standesamt-altona/);
 
     const layout = await featuredBlock.evaluate((block) => {
       const imageWrap = block.querySelector<HTMLElement>(".flo-featured-links-1__image-wrap");

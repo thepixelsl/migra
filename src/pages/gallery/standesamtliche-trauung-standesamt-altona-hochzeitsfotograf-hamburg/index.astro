@@ -343,6 +343,10 @@ const schemaGraph = {
             Hamburger Standesämtern suchen und euren Wunschtermin online
             reservieren.
           </p>
+          <p>
+            Wenn ihr neben der Trauung auch den Empfang oder die Feier festhalten möchtet,
+            findet ihr hier mehr zur <a href="/">Hochzeitsbegleitung in Hamburg</a>.
+          </p>
         </div>
         <a
           href="https://standesamtstermine.hamburg.de"
@@ -576,14 +580,17 @@ const schemaGraph = {
     line-height: 1.7;
   }
 
-  .altona-story a {
+  .altona-story a,
+  .altona-traukalender p a {
     color: inherit;
     text-decoration-color: #b7a99d;
     text-underline-offset: 4px;
   }
 
   .altona-story a:hover,
-  .altona-story a:focus-visible {
+  .altona-story a:focus-visible,
+  .altona-traukalender p a:hover,
+  .altona-traukalender p a:focus-visible {
     color: #8a6d5a;
   }
 
@@ -618,7 +625,7 @@ const schemaGraph = {
     line-height: 1.18;
   }
 
-  .altona-traukalender p:last-child {
+  .altona-traukalender p:not(:first-child) {
     width: min(650px, 100%);
     margin: 18px 0 0;
     color: #68625c;
@@ -627,7 +634,7 @@ const schemaGraph = {
     line-height: 1.68;
   }
 
-  .altona-traukalender a {
+  .altona-traukalender > a {
     min-height: 50px;
     padding: 0 22px;
     display: inline-flex;
@@ -645,8 +652,8 @@ const schemaGraph = {
     white-space: nowrap;
   }
 
-  .altona-traukalender a:hover,
-  .altona-traukalender a:focus-visible {
+  .altona-traukalender > a:hover,
+  .altona-traukalender > a:focus-visible {
     background: #2c3039;
     color: #fff;
   }
@@ -816,7 +823,7 @@ const schemaGraph = {
       align-items: start;
     }
 
-    .altona-traukalender a {
+    .altona-traukalender > a {
       justify-self: start;
       white-space: normal;
     }
@@ -859,7 +866,7 @@ const schemaGraph = {
       padding: 34px 22px;
     }
 
-    .altona-traukalender a {
+    .altona-traukalender > a {
       width: 100%;
     }
 
