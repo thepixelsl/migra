@@ -1,8 +1,96 @@
 {
   "schemaVersion": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-08T19:05:49.776Z",
   "galleryMonths": 3,
   "bookingRule": "Es zählen die Gesamtstunden, unabhängig von der Anzahl der Tage. Dafür gilt das günstigste passende Paket. Pakete sind nicht miteinander kombinierbar.",
+  "discount": {
+    "percent": 10,
+    "images": 10
+  },
+  "texts": {
+    "seoTitle": "Hochzeitsfotograf Hamburg Preise",
+    "seoDescription": "Günstige Festpreisangebote für Deine Hochheitsreportage. Keine versteckten Kosten, keine Extrakosten",
+    "heroKicker": "Hochzeitsfotograf Hamburg · Preise & Pakete",
+    "heroTitleFirst": "Hochzeitsfotograf",
+    "heroTitleSecond": "Hamburg Preise",
+    "heroIntro": "Hier findet ihr die passende Begleitung für eure Hochzeit. Alle Bilder erhaltet ihr grundlegend RAW-bearbeitet. Hochwertige Retusche ausgewählter Bilder und die Anfahrt in Norddeutschland sind inklusive.",
+    "heroPackagesLabel": "Pakete ansehen",
+    "heroContactLabel": "Termin anfragen",
+    "introKicker": "Persönlich begleitet",
+    "introHeading": "Ihr wisst vorab, was euch erwartet.",
+    "introBodyFirst": "Ich bin York. Im persönlichen Vorgespräch erzählt ihr mir von eurer Hochzeit und davon, welche Bilder euch wichtig sind. Daraus ergibt sich die passende Begleitung mit einem vereinbarten Gesamtpreis.",
+    "introBodySecond": "Die grundlegende RAW-Bearbeitung aller gelieferten Bilder, hochwertige Retusche ausgewählter Bilder, Color-Proofing für den Druck, die Anfahrt in Norddeutschland und eure passwortgeschützte Onlinegalerie für {{galleryMonths}} Monate sind in jedem Paket enthalten. Die Galerie ist in dieser Zeit kostenlos verfügbar. Bei Hochzeiten außerhalb Norddeutschlands stimmen wir die Reisekosten vor der Buchung ab.",
+    "aboutLabel": "Mehr über mich und meine Arbeitsweise",
+    "packagesHeading": "Pakete und Leistungen im Überblick",
+    "packageContactLabel": "Unverbindlich anfragen",
+    "deliveryKicker": "Nach eurer Hochzeit",
+    "deliveryHeading": "Bildübergabe & Bearbeitungszeit",
+    "deliveryTiming": "In der Regel erhaltet Ihr die ersten 100 Bilder in den ersten 7 Tagen, sämtliche Bilder in der Regel binnen 2 Wochen.",
+    "deliveryException": "Die Angabe zu den ersten 100 Bildern gilt nicht für das 1-Stunden-Paket.",
+    "deliveryRetouch": "Spezielle Wünsche bei der Retusche erhöhen den Preis nicht, können aber die Bearbeitungszeit relevant verlängern.",
+    "qualityHeading": "Wie viel kostet ein guter Hochzeitsfotograf?",
+    "qualityBody": "Ein guter Hochzeitsfotograf macht nicht nur die Bilder auf Eurer Hochzeit, sondern investiert auch Arbeitszeit, nach der Hochzeit in die Bildbearbeitung, die Bildauswahl und ggf. in die Bildretusche, falls dies einmal nötig sein sollte. Daher habe ich noch keinen guten Hochzeitsfotografen für weniger als 100€ pro Stunde gesehen.",
+    "hourlyHeading": "Wie teuer ist ein Fotograf pro Stunde?",
+    "hourlyBody": "Ein guter Hochzeitsfotograf nimmt einen Preis, der sowohl die Kosten für die An- und Abfahrt, den Arbeitslohn vor Ort und den Arbeitslohn für die Bildbearbeitung abdeckt.",
+    "compositionHeading": "Warum kostet ein Hochzeitsfotograf so viel?",
+    "compositionBody": "Nicht nur eine hochwertige Ausrüstung, im Wert vieler tausend Euro, sondern auch die Bearbeitungzeit nach der Hochzeit, die oft viele Arbeitsstunden Zeit in Anspruch nimmt, müssen mit in den Preis einfließen.",
+    "compositionBodySecond": "So erklärt sich der Preis und die Preiszusammensetzung.",
+    "reviewsHeading": "Wie Paare die Begleitung erlebt haben",
+    "examplesKicker": "Euer Ablauf, euer Gesamtpreis",
+    "examplesHeading": "Was kostet eine Hochzeitsreportage in Hamburg?",
+    "examplesIntro": "In sechs Stunden begleite ich euch zum Beispiel vom Getting Ready über die Trauung bis zum Empfang, mit Zeit für Paar- und Gruppenbilder. Die verlinkten Reportagen zeigen meine Arbeit. Die Beispielpreise gelten für die hier beschriebenen Abläufe.",
+    "examplesNote": "Acht Stunden kosten im {{reportageName}} {{reportageTotal8}} (8 × {{reportagePrice}}). Je nach Tagesablauf begleite ich euch damit auch ein Stück in die Feier hinein, etwa bis zur Hochzeitstorte oder zum Eröffnungstanz. Anfahrt in Norddeutschland, Bildbearbeitung und eure passwortgeschützte Onlinegalerie für {{galleryMonths}} Monate sind in allen Beispielpreisen enthalten.",
+    "calculatorHeading": "Wie lange darf ich euch begleiten?",
+    "calculatorLabel": "Gesamte Begleitungsstunden",
+    "calculatorResultLabel": "Euer Gesamtpreis",
+    "calculatorPackageLink": "Alle Leistungen dieses Pakets ansehen",
+    "calculatorHint": "Zählt alle gewünschten Begleitungsstunden zusammen, auch an unterschiedlichen Tagen. Der Rechner wählt automatisch das günstigste passende Paket.",
+    "calculatorNote": "Es zählt die Gesamtstundenzahl, nicht die Anzahl der Tage. Pakete sind nicht miteinander kombinierbar. Außerhalb Norddeutschlands kommen die vorab vereinbarten Reisekosten hinzu. Termine und Ablauf stimmen wir persönlich ab.",
+    "calculatorIncluded": "Alle Bilder RAW-bearbeitet, hochwertige Retusche ausgewählter Bilder, Color-Proofing und Anfahrt in Norddeutschland inklusive. Eure Onlinegalerie ist {{galleryMonths}} Monate kostenlos verfügbar.",
+    "discountKicker": "Für eure Lieblingsbilder",
+    "discountHeading": "{{discountPercent}} % Dankeschön",
+    "discountInvitation": "{{discountImages}} eurer schönsten Bilder.\n{{discountPercent}} % Rabatt.",
+    "discountBody": "Für {{discountImages}} eurer schönsten Bilder, die ich zeigen darf, sage ich mit {{discountPercent}} % Rabatt vielen lieben Dank! Wenn euch die Idee gefällt, suchen wir nach der Hochzeit gemeinsam die passenden Bilder aus.",
+    "discountConditions": "Die {{discountPercent}} % gelten für den regulären Gesamtpreis eures Fotopakets. Der Rabatt wird gutgeschrieben, sobald für alle {{discountImages}} Bilder die Einwilligungen aller erkennbar abgebildeten Personen zur Veröffentlichung auf meiner Website vorliegen.",
+    "includedKicker": "Leistungen",
+    "includedHeading": "Bildbearbeitung und Retusche",
+    "includedBodyFirst": "Alle Bilder, die ihr erhaltet, sind bereits grundlegend RAW-bearbeitet. Dabei stimme ich Weißabgleich, Helligkeit, Farben und Kontraste aufeinander ab. Ihr müsst später keine einzelnen Bilder für die Bearbeitung auswählen oder dafür extra bezahlen.",
+    "includedBodySecond": "Zusätzlich ist eine hochwertige Retusche ausgewählter Bilder im Preis enthalten. Dabei kümmere ich mich gezielt um störende Details, etwa einen Fussel auf dem Anzug oder eine vorübergehende Hautunreinheit. Welche Bilder und Wünsche euch wichtig sind, besprechen wir gemeinsam. Ich retuschiere überwiegend manuell und bei Bedarf mit KI-Unterstützung; auf Wunsch auch vollständig ohne KI.",
+    "printKicker": "Für eure gedruckten Bilder",
+    "printHeading": "Color-Proofing für den Druck inklusive",
+    "printBodyFirst": "Wenn ihr eure Bilder drucken lassen möchtet, unterstütze ich euch mit Color-Proofing: Ich prüfe die zu erwartende Farbwiedergabe auf dem vorgesehenen Material und bereite die Druckdaten passend vor. Das gilt für Drucke auf hochwertigen und langlebigen Materialien, für Fotobücher und für Hintergründe.",
+    "printBodySecond": "Die Farbprüfung und Druckvorbereitung sind bei allen Paketen kostenlos enthalten. So könnt ihr eure Bilder auch für den Druck sorgfältig abstimmen lassen. Die Kosten für die Druckprodukte und Materialien kommen hinzu.",
+    "printLinkLabel": "Mehr über Color-Proofing und die Vorbereitung eurer Hochzeitsfotos für den Druck",
+    "faqCaption": "Transparente Pakete, klare Leistungen und planbare Kosten",
+    "faqKicker": "Fragen & Antworten",
+    "faqHeading": "Häufige Fragen zu Hochzeitsfotograf Preisen",
+    "faqIntro": "Antworten zu Preisen, enthaltenen Leistungen und der Übergabe eurer Bilder. Euren Gesamtpreis und Leistungsumfang halten wir vor der Buchung im Angebot fest.",
+    "relatedKicker": "Weiter planen",
+    "relatedHeading": "Hilfreiche Seiten für eure Hochzeit",
+    "ctaKicker": "Ist euer Termin noch frei?",
+    "ctaHeading": "Fragt euren Hochzeitstermin unverbindlich an",
+    "ctaBody": "Erzählt mir, wann und wo ihr heiratet und was ihr euch für eure Bilder wünscht. Ihr müsst euch noch nicht für ein Paket entschieden haben. Gemeinsam finden wir heraus, welche Begleitung zu eurem Tag passt.",
+    "ctaLabel": "Hochzeitstermin anfragen"
+  },
+  "images": {
+    "hero": {
+      "src": "original:hero",
+      "alt": "Brautpaar im Gegenlicht bei einer Hochzeitsreportage",
+      "width": 1384,
+      "height": 924
+    },
+    "faq": {
+      "src": "original:reportage",
+      "alt": "Braut mit Blumenstrauß vor dem Eiffelturm in Paris",
+      "width": 323,
+      "height": 484
+    }
+  },
+  "links": {
+    "contactHref": "/kontakt/",
+    "aboutHref": "/about/",
+    "printHref": "/hochzeitsfotos-drucken-color-proofing/"
+  },
   "packages": [
     {
       "id": "pure-moments",
@@ -11,6 +99,7 @@
       "billingUnit": "package",
       "minimumHours": 1,
       "maximumHours": 1,
+      "priceSuffix": "",
       "priceNote": "Einstiegspaket {{purePrice}}",
       "serviceType": "Fotografische Begleitung",
       "duration": "1 Stunde",
@@ -29,10 +118,11 @@
         "Anfahrt in Norddeutschland inklusive",
         "nicht mit anderen Paketen kombinierbar"
       ],
-      "priceSuffix": "",
       "image": {
         "src": "original:pure",
-        "alt": "Brautpaar in Lauenbrück als Beispiel für das Pure Moments Paket"
+        "alt": "Brautpaar in Lauenbrück als Beispiel für das Pure Moments Paket",
+        "width": 924,
+        "height": 1388
       }
     },
     {
@@ -42,6 +132,7 @@
       "billingUnit": "package",
       "minimumHours": 2,
       "maximumHours": 2,
+      "priceSuffix": "Festpreis",
       "priceNote": "Festpreis fuer standesamtliche Trauungen",
       "serviceType": "Standesamtliche Trauung mit Hochzeitsreportage",
       "duration": "2 Stunden",
@@ -62,10 +153,11 @@
         "Keine Extra- oder versteckten Kosten",
         "Pakete sind nicht miteinander kombinierbar"
       ],
-      "priceSuffix": "Festpreis",
       "image": {
         "src": "original:standesamt",
-        "alt": "Brautpaar in einer Umarmung beim Hochzeitsshooting"
+        "alt": "Brautpaar in einer Umarmung beim Hochzeitsshooting",
+        "width": 323,
+        "height": 484
       }
     },
     {
@@ -75,6 +167,7 @@
       "billingUnit": "hour",
       "minimumHours": 3,
       "maximumHours": 10,
+      "priceSuffix": "pro Stunde",
       "priceNote": "Stundenpreis fuer laengere Hochzeitsreportagen",
       "serviceType": "Hochzeitsreportage",
       "duration": "3 bis 10 Stunden",
@@ -95,78 +188,14 @@
         "Anfahrt in Norddeutschland inklusive",
         "Pakete sind nicht miteinander kombinierbar"
       ],
-      "priceSuffix": "pro Stunde",
       "image": {
         "src": "original:reportage",
-        "alt": "Braut mit Blumenstrauß vor dem Eiffelturm in Paris"
+        "alt": "Braut mit Blumenstrauß vor dem Eiffelturm in Paris",
+        "width": 323,
+        "height": 484
       }
     }
   ],
-  "texts": {
-    "heroKicker": "Hochzeitsfotograf Hamburg · Preise & Pakete",
-    "heroTitleFirst": "Hochzeitsfotograf",
-    "heroTitleSecond": "Hamburg Preise",
-    "heroIntro": "Hier findet ihr die passende Begleitung für eure Hochzeit. Alle Bilder erhaltet ihr grundlegend RAW-bearbeitet. Hochwertige Retusche ausgewählter Bilder und die Anfahrt in Norddeutschland sind inklusive.",
-    "heroPackagesLabel": "Pakete ansehen",
-    "heroContactLabel": "Termin anfragen",
-    "introHeading": "Ihr wisst vorab, was euch erwartet.",
-    "introKicker": "Persönlich begleitet",
-    "introBodyFirst": "Ich bin York. Im persönlichen Vorgespräch erzählt ihr mir von eurer Hochzeit und davon, welche Bilder euch wichtig sind. Daraus ergibt sich die passende Begleitung mit einem vereinbarten Gesamtpreis.",
-    "introBodySecond": "Die grundlegende RAW-Bearbeitung aller gelieferten Bilder, hochwertige Retusche ausgewählter Bilder, Color-Proofing für den Druck, die Anfahrt in Norddeutschland und eure passwortgeschützte Onlinegalerie für {{galleryMonths}} Monate sind in jedem Paket enthalten. Die Galerie ist in dieser Zeit kostenlos verfügbar. Bei Hochzeiten außerhalb Norddeutschlands stimmen wir die Reisekosten vor der Buchung ab.",
-    "aboutLabel": "Mehr über mich und meine Arbeitsweise",
-    "packagesHeading": "Pakete und Leistungen im Überblick",
-    "deliveryTiming": "In der Regel erhaltet Ihr die ersten 100 Bilder in den ersten 7 Tagen, sämtliche Bilder in der Regel binnen 2 Wochen.",
-    "deliveryException": "Die Angabe zu den ersten 100 Bildern gilt nicht für das 1-Stunden-Paket.",
-    "deliveryRetouch": "Spezielle Wünsche bei der Retusche erhöhen den Preis nicht, können aber die Bearbeitungszeit relevant verlängern.",
-    "deliveryHeading": "Bildübergabe & Bearbeitungszeit",
-    "deliveryKicker": "Nach eurer Hochzeit",
-    "qualityHeading": "Wie viel kostet ein guter Hochzeitsfotograf?",
-    "qualityBody": "Ein guter Hochzeitsfotograf macht nicht nur die Bilder auf Eurer Hochzeit, sondern investiert auch Arbeitszeit, nach der Hochzeit in die Bildbearbeitung, die Bildauswahl und ggf. in die Bildretusche, falls dies einmal nötig sein sollte. Daher habe ich noch keinen guten Hochzeitsfotografen für weniger als 100€ pro Stunde gesehen.",
-    "hourlyHeading": "Wie teuer ist ein Fotograf pro Stunde?",
-    "hourlyBody": "Ein guter Hochzeitsfotograf nimmt einen Preis, der sowohl die Kosten für die An- und Abfahrt, den Arbeitslohn vor Ort und den Arbeitslohn für die Bildbearbeitung abdeckt.",
-    "compositionHeading": "Warum kostet ein Hochzeitsfotograf so viel?",
-    "compositionBody": "Nicht nur eine hochwertige Ausrüstung, im Wert vieler tausend Euro, sondern auch die Bearbeitungzeit nach der Hochzeit, die oft viele Arbeitsstunden Zeit in Anspruch nimmt, müssen mit in den Preis einfließen.",
-    "compositionBodySecond": "So erklärt sich der Preis und die Preiszusammensetzung.",
-    "reviewsHeading": "Wie Paare die Begleitung erlebt haben",
-    "examplesHeading": "Was kostet eure fotografische Begleitung?",
-    "examplesKicker": "Euer Ablauf, euer Gesamtpreis",
-    "examplesIntro": "Diese Beispiele helfen euch bei der Planung einer Hochzeit in Hamburg. Wie viel Zeit ihr für einzelne Momente und Wege braucht, stimmen wir gemeinsam ab. Die verlinkten Reportagen zeigen meine Arbeit; die Beispielpreise beziehen sich auf die hier beschriebenen Abläufe.",
-    "examplesNote": "Ihr möchtet auch einen Teil der Feier begleiten lassen? Acht Stunden kosten im {{reportageName}} {{reportageTotal8}} (8 × {{reportagePrice}}). Welche Momente in diesen Zeitraum fallen, richtet sich nach eurem Tagesablauf. Die Anfahrt in Norddeutschland, die Bildbearbeitung und die Onlinegalerie für {{galleryMonths}} Monate sind bei allen Beispielen enthalten.",
-    "calculatorHeading": "Wie lange darf ich euch begleiten?",
-    "calculatorLabel": "Gesamte Begleitungsstunden",
-    "calculatorResultLabel": "Euer Gesamtpreis",
-    "calculatorPackageLink": "Alle Leistungen dieses Pakets ansehen",
-    "calculatorHint": "Zählt alle gewünschten Begleitungsstunden zusammen, auch an unterschiedlichen Tagen. Der Rechner wählt automatisch das günstigste passende Paket.",
-    "calculatorNote": "Es zählt die Gesamtstundenzahl, nicht die Anzahl der Tage. Pakete sind nicht miteinander kombinierbar. Außerhalb Norddeutschlands kommen die vorab vereinbarten Reisekosten hinzu. Termine und Ablauf stimmen wir persönlich ab.",
-    "calculatorIncluded": "Alle Bilder RAW-bearbeitet, hochwertige Retusche ausgewählter Bilder, Color-Proofing und Anfahrt in Norddeutschland inklusive. Eure Onlinegalerie ist {{galleryMonths}} Monate kostenlos verfügbar.",
-    "includedKicker": "Leistungen",
-    "includedHeading": "Bildbearbeitung und Retusche",
-    "includedBodyFirst": "Alle Bilder, die ihr erhaltet, sind bereits grundlegend RAW-bearbeitet. Dabei stimme ich Weißabgleich, Helligkeit, Farben und Kontraste aufeinander ab. Ihr müsst später keine einzelnen Bilder für die Bearbeitung auswählen oder dafür extra bezahlen.",
-    "includedBodySecond": "Zusätzlich ist eine hochwertige Retusche ausgewählter Bilder im Preis enthalten. Dabei kümmere ich mich gezielt um störende Details, etwa einen Fussel auf dem Anzug oder eine vorübergehende Hautunreinheit. Welche Bilder und Wünsche euch wichtig sind, besprechen wir gemeinsam. Ich retuschiere überwiegend manuell und bei Bedarf mit KI-Unterstützung; auf Wunsch auch vollständig ohne KI.",
-    "printKicker": "Für eure gedruckten Bilder",
-    "printHeading": "Color-Proofing für den Druck inklusive",
-    "printBodyFirst": "Wenn ihr eure Bilder drucken lassen möchtet, unterstütze ich euch mit Color-Proofing: Ich prüfe die zu erwartende Farbwiedergabe auf dem vorgesehenen Material und bereite die Druckdaten passend vor. Das gilt für Drucke auf hochwertigen und langlebigen Materialien, für Fotobücher und für Hintergründe.",
-    "printBodySecond": "Die Farbprüfung und Druckvorbereitung sind bei allen Paketen kostenlos enthalten. So könnt ihr eure Bilder auch für den Druck sorgfältig abstimmen lassen. Die Kosten für die Druckprodukte und Materialien kommen hinzu.",
-    "printLinkLabel": "Mehr über Color-Proofing und die Vorbereitung eurer Hochzeitsfotos für den Druck",
-    "faqCaption": "Transparente Pakete, klare Leistungen und planbare Kosten",
-    "faqHeading": "Häufige Fragen zu Hochzeitsfotograf Preisen",
-    "faqKicker": "Fragen & Antworten",
-    "faqIntro": "Antworten zu Preisen, enthaltenen Leistungen und der Übergabe eurer Bilder. Euren Gesamtpreis und Leistungsumfang halten wir vor der Buchung im Angebot fest.",
-    "relatedHeading": "Hilfreiche Seiten für eure Hochzeit",
-    "relatedKicker": "Weiter planen",
-    "ctaHeading": "Fragt euren Hochzeitstermin unverbindlich an",
-    "ctaKicker": "Ist euer Termin noch frei?",
-    "ctaBody": "Erzählt mir, wann und wo ihr heiratet und was ihr euch für eure Bilder wünscht. Ihr müsst euch noch nicht für ein Paket entschieden haben. Gemeinsam finden wir heraus, welche Begleitung zu eurem Tag passt.",
-    "ctaLabel": "Hochzeitstermin anfragen",
-    "seoTitle": "Hochzeitsfotograf Hamburg Preise",
-    "seoDescription": "Günstige Festpreisangebote für Deine Hochheitsreportage. Keine versteckten Kosten, keine Extrakosten",
-    "discountKicker": "Für eure Lieblingsbilder",
-    "discountHeading": "{{discountPercent}} % Dankeschön",
-    "discountInvitation": "{{discountImages}} eurer schönsten Bilder.\n{{discountPercent}} % Rabatt.",
-    "discountBody": "Für {{discountImages}} eurer schönsten Bilder, die ich zeigen darf, sage ich mit {{discountPercent}} % Rabatt vielen lieben Dank! Wenn euch die Idee gefällt, suchen wir nach der Hochzeit gemeinsam die passenden Bilder aus.",
-    "discountConditions": "Die {{discountPercent}} % gelten für den regulären Gesamtpreis eures Fotopakets. Der Rabatt wird gutgeschrieben, sobald für alle {{discountImages}} Bilder die Einwilligungen aller erkennbar abgebildeten Personen zur Veröffentlichung auf meiner Website vorliegen.",
-    "packageContactLabel": "Unverbindlich anfragen"
-  },
   "faq": [
     {
       "id": "preise_faq_12",
@@ -252,20 +281,6 @@
       "label": "Portfolio ansehen"
     }
   ],
-  "images": {
-    "hero": {
-      "src": "original:hero",
-      "alt": "Brautpaar im Gegenlicht bei einer Hochzeitsreportage"
-    },
-    "faq": {
-      "src": "original:reportage",
-      "alt": "Braut mit Blumenstrauß vor dem Eiffelturm in Paris"
-    }
-  },
-  "discount": {
-    "percent": 10,
-    "images": 10
-  },
   "examples": [
     {
       "id": "standesamt",
@@ -295,10 +310,5 @@
       "galleryHref": "/gallery/traumhochzeit-in-hamburg/",
       "galleryLabel": "Hochzeitsreportage im Hotel Atlantic ansehen"
     }
-  ],
-  "links": {
-    "contactHref": "/kontakt/",
-    "aboutHref": "/about/",
-    "printHref": "/hochzeitsfotos-drucken-color-proofing/"
-  }
+  ]
 }
