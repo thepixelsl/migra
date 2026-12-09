@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T19:05:49.776Z",
+  "updatedAt": "2026-12-09T07:31:51.979Z",
   "galleryMonths": 3,
   "bookingRule": "Es zählen die Gesamtstunden, unabhängig von der Anzahl der Tage. Dafür gilt das günstigste passende Paket. Pakete sind nicht miteinander kombinierbar.",
   "discount": {
@@ -37,9 +37,9 @@
     "compositionBodySecond": "So erklärt sich der Preis und die Preiszusammensetzung.",
     "reviewsHeading": "Wie Paare die Begleitung erlebt haben",
     "examplesKicker": "Euer Ablauf, euer Gesamtpreis",
-    "examplesHeading": "Was kostet eine Hochzeitsreportage in Hamburg?",
-    "examplesIntro": "In sechs Stunden begleite ich euch zum Beispiel vom Getting Ready über die Trauung bis zum Empfang, mit Zeit für Paar- und Gruppenbilder. Die verlinkten Reportagen zeigen meine Arbeit. Die Beispielpreise gelten für die hier beschriebenen Abläufe.",
-    "examplesNote": "Acht Stunden kosten im {{reportageName}} {{reportageTotal8}} (8 × {{reportagePrice}}). Je nach Tagesablauf begleite ich euch damit auch ein Stück in die Feier hinein, etwa bis zur Hochzeitstorte oder zum Eröffnungstanz. Anfahrt in Norddeutschland, Bildbearbeitung und eure passwortgeschützte Onlinegalerie für {{galleryMonths}} Monate sind in allen Beispielpreisen enthalten.",
+    "examplesHeading": "Was kostet eure fotografische Begleitung?",
+    "examplesIntro": "Diese Beispiele helfen euch bei der Planung einer Hochzeit in Hamburg. Wie viel Zeit ihr für einzelne Momente und Wege braucht, stimmen wir gemeinsam ab. Die verlinkten Reportagen zeigen meine Arbeit; die Beispielpreise beziehen sich auf die hier beschriebenen Abläufe.",
+    "examplesNote": "Ihr möchtet auch einen Teil der Feier begleiten lassen? Acht Stunden kosten im {{reportageName}} {{reportageTotal8}} (8 × {{reportagePrice}}). Welche Momente in diesen Zeitraum fallen, richtet sich nach eurem Tagesablauf. Die Anfahrt in Norddeutschland, die Bildbearbeitung und die Onlinegalerie für {{galleryMonths}} Monate sind bei allen Beispielen enthalten.",
     "calculatorHeading": "Wie lange darf ich euch begleiten?",
     "calculatorLabel": "Gesamte Begleitungsstunden",
     "calculatorResultLabel": "Euer Gesamtpreis",
