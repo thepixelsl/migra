@@ -43,7 +43,7 @@
     }
   };
   const prefixes = {
-    googleAnalytics: ["_ga", "_gid", "_gat", "artbild_posing_visit_v1"], googleAds: ["_gcl_", "_gac_"],
+    googleAnalytics: ["_ga", "_gid", "_gat", "artbild_posing_visit_v1", "artbild_pricing_context_v1"], googleAds: ["_gcl_", "_gac_"],
     microsoftClarity: ["_clck", "_clsk"], metaPixel: ["_fbp", "_fbc", "lastExternalReferrer"], openaiAds: ["__oppref", "__obref"],
   };
   const clean = state => {
@@ -89,16 +89,35 @@
   const pageLocation = location.origin + location.pathname;
   const referrer = (() => { try { return new URL(document.referrer).origin; } catch (_) { return ""; } })();
   window.gtag("set", { page_location: pageLocation, page_referrer: referrer });
-  // Only the pricing campaign's enumerated source/medium may survive URL redaction.
-  // Never forward arbitrary UTM values (which may contain names or email addresses).
-  const pricingCampaign = (() => {
-    if (location.pathname !== "/hochzeitsfotograf-preise/") return {};
+  // Resolve only the current URL, only inside the consented Analytics config.
+  // Keep the ordinary referrer when no unambiguous, supported tag is present.
+  const analyticsCampaign = () => {
     const query = new URLSearchParams(location.search);
-    const source = query.get("utm_source")?.toLowerCase();
-    const medium = query.get("utm_medium")?.toLowerCase();
-    if (!["google", "instagram", "ig"].includes(source) || !["organic", "cpc", "social", "paid_social"].includes(medium)) return {};
-    return { campaign_source: source === "ig" ? "instagram" : source, campaign_medium: medium, campaign_name: "pricing" };
-  })();
+    const sources = query.getAll("utm_source");
+    const media = query.getAll("utm_medium");
+    if (sources.length !== 1 || media.length > 1) return {};
+    const source = sources[0].toLowerCase();
+    const medium = media[0]?.toLowerCase();
+    const aiSource = new Map([
+      ["chatgpt.com", "chatgpt.com"], ["chatgpt", "chatgpt.com"], ["chat.openai.com", "chatgpt.com"],
+      ["perplexity.ai", "perplexity.ai"], ["perplexity", "perplexity.ai"],
+    ]).get(source);
+    if (aiSource && [undefined, "referral", "ai-assistant"].includes(medium)) {
+      return { campaign_source: aiSource, campaign_medium: "ai-assistant" };
+    }
+    const pricing = location.pathname === "/hochzeitsfotograf-preise/"
+      && ["google", "instagram", "ig"].includes(source)
+      && ["organic", "cpc", "social", "paid_social"].includes(medium);
+    if (pricing) return { campaign_source: source === "ig" ? "instagram" : source, campaign_medium: medium, campaign_name: "pricing" };
+    const network = new Map([
+      ["google", "google"], ["bing", "bing"], ["instagram", "instagram"],
+      ["ig", "instagram"], ["facebook", "facebook"], ["fb", "facebook"],
+    ]).get(source);
+    if (!network) return {};
+    const allowed = ["google", "bing"].includes(network)
+      ? ["organic", "cpc", "referral"] : ["social", "paid_social", "cpc", "referral"];
+    return allowed.includes(medium) ? { campaign_source: network, campaign_medium: medium } : {};
+  };
   window.dataLayer.push({ event: "artbild_tracking_config", tracking_environment: config.environment,
     google_analytics_id: config.googleAnalyticsId, google_analytics_delivery: "direct",
     meta_delivery: "direct", clarity_delivery: "direct",
@@ -180,7 +199,7 @@
       if (!state[name] || requested.has(name)) continue;
       window.gtag("js", new Date());
       window.gtag("config", id, { send_page_view: name === "googleAnalytics",
-        ...(name === "googleAnalytics" ? pricingCampaign : {}),
+        ...(name === "googleAnalytics" ? analyticsCampaign() : {}),
         allow_google_signals: false, allow_ad_personalization_signals: false,
         cookie_expires: name === "googleAnalytics" ? lifetime : 90 * 86400,
         cookie_update: false, cookie_flags: `SameSite=Lax${secure ? ";Secure" : ""}`,

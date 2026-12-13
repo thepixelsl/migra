@@ -322,7 +322,8 @@ import PricingTracking from "./PricingTracking.astro";
       // generate_lead. Pricing has its own attributed generate_lead, so do not
       // also feed that rule. Other pages and marketing delivery retain form_success.
       const attributedPricingSuccess = payload.event === "form_success" && payload.form_id === "kontakt_anfrage_form"
-        && window.artbildPricingTracking?.hasAttributedContact?.() === true;
+        && payload.form_type === "contact_request"
+        && window.artbildPricingTracking?.hasAttributedContact?.(payload.event_id) === true;
       if (analyticsGranted && !attributedPricingSuccess) {
         const { event, ...parameters } = eventPayload;
         window.gtag?.("event", event, { ...parameters, send_to: trackingConfiguration.googleAnalyticsId });
@@ -385,37 +386,46 @@ import PricingTracking from "./PricingTracking.astro";
 
     publishTrackingReady();
 
-    const observeSections = () => {
-      const sections = [...document.querySelectorAll("[data-track-section]")];
-      if (!sections.length) return;
+    const analyticsVisible = () => document.visibilityState !== "hidden"
+      && window.artbildConsentApi?.isServiceAllowed?.("googleAnalytics") === true;
 
-      const emitView = (section) => {
-        if (observedSections.has(section)) return;
-        if (!isTrackableVisible(section)) return;
-        observedSections.add(section);
-        pushEvent({
-          event: "section_view",
-          ...contextFrom(section),
-        });
+    // Start from what is visible now. Never queue a pre-consent impression
+    // or consider it delivered before the visitor has opted in.
+    const observeViews = (selector, seen, options, emit) => {
+      const targets = [...document.querySelectorAll(selector)].filter(element => !seen.has(element));
+      if (!targets.length) return () => {};
+      let active = true;
+      const record = element => {
+        if (!active || seen.has(element) || !analyticsVisible() || !isTrackableVisible(element)) return;
+        seen.add(element);
+        emit(element);
       };
-
-      if (!("IntersectionObserver" in window)) {
-        sections.forEach(emitView);
-        return;
+      if (!window.IntersectionObserver) {
+        const scan = () => {
+          for (const element of targets) {
+            if (seen.has(element)) continue;
+            const rect = element.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth) record(element);
+          }
+        };
+        scan();
+        window.addEventListener("scroll", scan, { passive: true });
+        window.addEventListener("resize", scan);
+        return () => {
+          active = false;
+          window.removeEventListener("scroll", scan);
+          window.removeEventListener("resize", scan);
+        };
       }
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          emitView(entry.target);
-          observer.unobserve(entry.target);
-        });
-      }, {
-        rootMargin: "0px 0px -12% 0px",
-        threshold: 0.05,
-      });
-
-      sections.forEach((section) => observer.observe(section));
+      const observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          record(target);
+          if (seen.has(target)) observer.unobserve(target);
+        }
+      }, options);
+      targets.forEach(element => observer.observe(element));
+      return () => { active = false; observer.disconnect(); };
     };
 
     document.addEventListener("click", (event) => {
@@ -455,7 +465,7 @@ import PricingTracking from "./PricingTracking.astro";
       const form = event.target instanceof Element
         ? event.target.closest("[data-track-form]")
         : null;
-      if (!(form instanceof HTMLFormElement) || startedForms.has(form)) return;
+      if (!(form instanceof HTMLFormElement) || startedForms.has(form) || !analyticsVisible()) return;
       if (!isTrackableVisible(form)) return;
       startedForms.add(form);
 
@@ -519,32 +529,31 @@ import PricingTracking from "./PricingTracking.astro";
 
     const init = () => {
       prepareBusinessLinks();
-      observeSections();
-
-      const emitFormView = (form) => {
-        if (observedForms.has(form) || !isTrackableVisible(form)) return;
-        observedForms.add(form);
-        pushEvent({
-          event: "form_view",
-          ...contextFrom(form),
-          form_id: sanitize(form.dataset.formId),
-          form_type: sanitize(form.dataset.formType),
-        });
+      let stopViews;
+      const stop = () => {
+        stopViews?.();
+        stopViews = undefined;
       };
-
-      const forms = [...document.querySelectorAll("[data-track-form]")];
-      if (!("IntersectionObserver" in window)) {
-        forms.forEach(emitFormView);
-      } else {
-        const formObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            emitFormView(entry.target);
-            formObserver.unobserve(entry.target);
-          });
-        }, { threshold: 0.15 });
-        forms.forEach((form) => formObserver.observe(form));
-      }
+      const syncViews = () => {
+        if (!analyticsVisible()) return stop();
+        if (stopViews) return;
+        const stopSections = observeViews("[data-track-section]", observedSections,
+          { rootMargin: "0px 0px -12% 0px", threshold: 0.05 },
+          section => pushEvent({ event: "section_view", ...contextFrom(section) }));
+        const stopForms = observeViews("[data-track-form]", observedForms, { threshold: 0.15 },
+          form => pushEvent({
+            event: "form_view",
+            ...contextFrom(form),
+            form_id: sanitize(form.dataset.formId),
+            form_type: sanitize(form.dataset.formType),
+          }));
+        stopViews = () => { stopSections(); stopForms(); };
+      };
+      window.addEventListener("artbild:consent_update", syncViews);
+      window.addEventListener("pagehide", stop);
+      window.addEventListener("pageshow", syncViews);
+      document.addEventListener("visibilitychange", syncViews);
+      syncViews();
     };
 
     if (document.readyState === "loading") {

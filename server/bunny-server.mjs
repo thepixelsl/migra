@@ -12,6 +12,7 @@ import { adminAuthPath, createAdminAuthentication } from "./admin-auth.mjs";
 import { createAssetBinding } from "./bunny-assets.mjs";
 import { createBunnyDatabase } from "./bunny-database.mjs";
 import { createContactMailer } from "./bunny-mailer.mjs";
+import { CONTACT_COUNTS_PATH, handleContactCounts } from "./contact-counts.mjs";
 import { handleAgentAvailabilityTrial, isAgentAvailabilityTrialPath } from "./agent-availability-trial.mjs";
 
 const MODULE_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
@@ -188,8 +189,8 @@ function withBunnyHeaders(response, env, requestUrl) {
     || pathname.startsWith("/admin-termine")
     || adminAuthPath(pathname)
   ) {
-    const privateAdminPage = pathname.startsWith("/admin-termine") || adminAuthPath(pathname);
-    headers.set("Cache-Control", privateAdminPage ? "private, no-store" : "no-store");
+    const privateResponse = pathname.startsWith("/admin-termine") || adminAuthPath(pathname) || pathname === CONTACT_COUNTS_PATH;
+    headers.set("Cache-Control", privateResponse ? "private, no-store" : "no-store");
   }
   if (
     pathname.startsWith("/admin-termine")
@@ -263,6 +264,16 @@ export async function createBunnyRuntime(options = {}) {
       }
       const { url } = metadata;
       requestUrl = url;
+      if (url.pathname === CONTACT_COUNTS_PATH) {
+        const credentials = nodeRequest.headersDistinct.authorization;
+        const response = await handleContactCounts({
+          method: nodeRequest.method,
+          target: nodeRequest.url,
+          authorization: credentials?.length === 1 ? credentials[0] : undefined,
+        }, { database, now: options.now, publicKey: options.contactReportPublicKey });
+        await writeNodeResponse(nodeResponse, withBunnyHeaders(response, env, url));
+        return;
+      }
       let request = await toWebRequest(nodeRequest, metadata);
 
       if (HEALTH_PATHS.has(url.pathname)) {

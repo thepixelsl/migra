@@ -51,10 +51,13 @@ export function initializePricingTracking(win = window, doc = document) {
     const params = pricingParameters(event, input);
     if (params) win.artbildTracking?.track?.({ event, ...params });
   };
-  // GA4 already derives generate_lead from the site's generic form_success.
-  // The existing tracker uses this check to deliver exactly one direct,
-  // attributed lead while retaining every non-pricing form's existing rule.
-  win.artbildPricingTracking = { hasAttributedContact: () => !isPricing && read()?.contact_channel === "contact_form" };
+  // Both handlers receive the same success. If this one runs first, the
+  // pricing context is already cleared when the generic GA4 handler runs.
+  const leads = new Set();
+  win.artbildPricingTracking = {
+    hasAttributedContact: eventId => !isPricing && granted()
+      && (leads.has(eventId) || read()?.contact_channel === "contact_form"),
+  };
   let chosen = {};
   const position = link => link.closest(".pricing-package") ? "package_card"
     : link.closest("[data-pricing-calculator]") ? "calculator"
@@ -150,7 +153,6 @@ export function initializePricingTracking(win = window, doc = document) {
   });
   doc.addEventListener("visibilitychange", startViews);
   win.addEventListener("pagehide", stopViews);
-  const leads = new Set();
   win.addEventListener("artbild:form_success", event => {
     if (isPricing || !granted() || event.detail?.formType !== "contact_request" || event.detail?.formId !== "kontakt_anfrage_form"
       || !/^[a-f0-9-]{36}$/.test(event.detail?.eventId || "") || leads.has(event.detail.eventId)) return;
