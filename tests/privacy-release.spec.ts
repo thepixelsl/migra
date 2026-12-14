@@ -78,7 +78,13 @@ test('public pages and settings show five consent-dependent services and actual 
  }
  await page.goto('/datenschutz/');const content=await page.locator('main').innerText();
  for(const service of ['Google Analytics','Google Ads','Meta Pixel','Microsoft Clarity','OpenAI Ads'])expect(content).toContain(service);
- expect(content).toContain('deaktiviert');expect(content).toContain('1. Oktober 2026');expect(content).toContain('14 Monate');expect(content).toContain('_fbp');expect(content).toContain('_fbc');expect(content).not.toContain('ist im Meta-Konto ausgeschaltet');
+ expect(content).toContain('deaktiviert');
+ expect(content).toContain('Stand: 25. November 2026');
+ expect(content).toContain('strenge Textmaskierung');
+ expect(content).toContain('14 Monate');
+ expect(content).toContain('_fbp');
+ expect(content).toContain('_fbc');
+ expect(content).not.toContain('ist im Meta-Konto ausgeschaltet');
  await page.getByRole('button',{name:'EINSTELLUNGEN',exact:true}).click();
  await expect(page.locator('[data-consent-dialog]')).toBeVisible();
  await expect(page.locator('[data-consent-service]')).toHaveCount(5);
