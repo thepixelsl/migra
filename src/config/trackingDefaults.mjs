@@ -3,7 +3,7 @@ export const productionTrackingDefaults = Object.freeze({
   allowedHosts: ["artbild-fotografie.de", "www.artbild-fotografie.de"],
   gtmContainerId: "GTM-5TM37JC",
   googleAnalyticsId: "G-TSWGFD1YKF",
-  clarityProjectId: "m73xkwijzj",
+  clarityProjectId: "pggts3h8y0",
   metaPixelId: "532392580715017",
   // The SDK is restricted to an opaque frame with no access to form fields.
   openaiAdsPixelId: "",

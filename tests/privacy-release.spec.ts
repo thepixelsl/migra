@@ -29,12 +29,46 @@ test('released build requires fresh consent and enables only the requested relea
  expect(requests).toEqual([]);await expect(page.locator('[data-consent-dialog]')).toBeVisible();
  await page.getByRole('button',{name:'NUR NOTWENDIGE',exact:true}).click();
  await page.evaluate(()=>(window as any).artbildConsentApi.setConsent({services:{microsoftClarity:true,metaPixel:true}}));
- await expect.poll(()=>requests.some(u=>u.includes('clarity.ms/tag/m73xkwijzj'))).toBe(true);
+ await expect.poll(()=>requests.filter(u=>u.includes('clarity.ms/tag/'))).toEqual(['https://www.clarity.ms/tag/pggts3h8y0']);
  const state=await page.evaluate(()=>(window as any).ArtbildConsent.services);
  expect(state.microsoftClarity).toBe(true);expect(state.metaPixel).toBe(true);
  expect(requests.some(u=>u.includes('/fbevents.js'))).toBe(true);expect(requests.every(u=>u.includes('clarity.ms/tag/') || u.includes('/fbevents.js'))).toBe(true);
  await Promise.all([page.waitForEvent('domcontentloaded'),page.evaluate(()=>(window as any).artbildConsentApi.setConsent({services:{microsoftClarity:false,metaPixel:false}}))]);
  const count=requests.length;await page.waitForTimeout(400);expect(requests).toHaveLength(count);
+});
+test('adding direct Clarity preserves a single Google page view and one conversion per inquiry', async ({page,context,baseURL}) => {
+ const requests = await observe(context,baseURL!);
+ await page.goto('/kontakt/');
+ await page.getByRole('button',{name:'NUR NOTWENDIGE',exact:true}).click();
+ expect(requests).toEqual([]);
+ const result = await page.evaluate(() => {
+   const api = (window as any).artbildConsentApi;
+   api.setConsent({services:{googleAnalytics:true,googleAds:true}});
+   api.setConsent({services:{microsoftClarity:true}});
+   api.sync();
+   window.dispatchEvent(new Event('pageshow'));
+   const detail = {formId:'kontakt_anfrage_form',formType:'contact_request',eventId:'11111111-2222-4333-8444-555555555555'};
+   for (let i=0; i<2; i++) window.dispatchEvent(new CustomEvent('artbild:form_success',{detail}));
+   const queue = (window as any).dataLayer;
+   const events = queue.filter((v:any) => v[0]==='event').map((v:any) => v[1]);
+   return {
+     configs: queue.filter((v:any) => v[0]==='config').map((v:any) => [v[1],v[2].send_page_view]),
+     manualViews: events.filter((name:string) => name==='page_view'),
+     leads: events.filter((name:string) => ['form_success','generate_lead'].includes(name)),
+     conversions: events.filter((name:string) => name==='conversion'),
+     mask: document.documentElement.getAttribute('data-clarity-mask'),
+   };
+ });
+ expect(result.configs).toEqual([['G-TSWGFD1YKF',true],['AW-874983678',false]]);
+ expect(result.manualViews).toEqual([]);
+ expect(result.leads).toEqual(['form_success']);
+ expect(result.conversions).toEqual(['conversion']);
+ expect(result.mask).toBe('true');
+ await expect.poll(()=>[...requests].sort()).toEqual([
+   'https://www.clarity.ms/tag/pggts3h8y0',
+   'https://www.googletagmanager.com/gtag/js?id=AW-874983678',
+   'https://www.googletagmanager.com/gtag/js?id=G-TSWGFD1YKF',
+ ]);
 });
 test('public pages and settings show five consent-dependent services and actual retention',async({page,context,baseURL})=>{
  const requests=await observe(context,baseURL!);
