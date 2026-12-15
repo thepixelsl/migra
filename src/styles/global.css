@@ -16,6 +16,7 @@
   /* Shared outer frame for editorial sections, including photo stories. */
   --content-frame-width: min(calc(1280px + var(--desktop-gallery-extra) / 2), calc(100vw - 64px));
   --gallery-story-width: var(--content-frame-width);
+  --journal-width: clamp(1100px, calc(60vw + 416px), 1920px);
   --max: calc(1290px + var(--desktop-width-extra));
   --home-mobile-gutter: 32px;
   background: var(--paper);

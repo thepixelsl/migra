@@ -141,4 +141,13 @@ body{color-scheme:light;--ink:#44484d;--muted:#67625c;--line:#d9d1c7;--paper:#f5
 @media(max-width:600px){body{font-size:18px}.proofing-shell{width:calc(100% - 56px)}.proofing-hero{padding:40px 0 46px;gap:32px}.proofing-hero h1{font-size:36px}.proofing-hero .proofing-hero-copy{text-align:left}.proofing-eyebrow{font-size:10px;letter-spacing:.16em}h2{font-size:30px}.proofing-section{margin-block:50px}.proofing-toc{justify-content:flex-start;font-size:11px}.proofing-image{max-width:100%}figcaption{font-size:14px}.proofing-print-planning{padding:28px 22px}.proofing-footer{flex-direction:column;font-size:13px}}
 @media(prefers-reduced-motion:reduce){ :global(html){scroll-behavior:auto}}
 
+@media (min-width: 1440px) {
+  .proofing-shell {
+    --content-frame-width: min(var(--journal-width), 1660px);
+    font-size: clamp(20px, 1.25vw, 27px);
+  }
+  .proofing-hero h1 { font-size: clamp(55px, 3.6vw, 76px); }
+  .proofing-section h2 { font-size: clamp(38px, 2.4vw, 50px); }
+  .proofing-hero-copy, .proofing-illustrated .proofing-section-copy { max-width: 46em; }
+}
 </style>

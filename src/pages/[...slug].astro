@@ -8,6 +8,7 @@ import LuminanceDownload from "../components/LuminanceDownload.astro";
 import migratedPages from "../data/migratedPages.json";
 import { modernizePrivacyContent } from "../lib/privacyContent";
 import { getMigratedSeoPolicy } from "../lib/migratedSeoPolicy";
+import { shouldListBlogPost } from "../lib/blogIndexPolicy";
 import { sanitizeMigratedHtml } from "../../scripts/lib/sanitize-migrated-html.mjs";
 import "../styles/gallery-masonry.css";
 import "../styles/global.css";
@@ -266,7 +267,7 @@ const schemaGraph = {
       <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)}></script>
     )}
   </head>
-  <body class="migrated-page">
+  <body class:list={["migrated-page", { "journal-post": shouldListBlogPost(page) }]}>
     <header class="gallery-header">
       <MobileNavigation />
       <DesktopNavigation />
@@ -804,6 +805,74 @@ const schemaGraph = {
     letter-spacing: .18em;
     text-decoration: none;
     text-transform: uppercase;
+  }
+
+  /* The article itself owns both gutters, including for single-image posts. */
+  .journal-post .migrated-article.is-post .migrated-gallery,
+  .journal-post .migrated-gallery > .migrated-gallery__grid,
+  .journal-post .migrated-gallery > .migrated-kicker,
+  .journal-post .migrated-gallery h2 {
+    width: 100%;
+    margin-inline: 0;
+    transform: none;
+  }
+
+  @media (width > 900px) {
+    .journal-post main {
+      padding-top: clamp(48px, 3.2vw, 72px);
+    }
+
+    .journal-post .migrated-breadcrumb {
+      margin-bottom: clamp(40px, 3vw, 64px);
+    }
+
+    .journal-post .migrated-hero {
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+      gap: clamp(48px, 4vw, 88px);
+      margin-bottom: clamp(52px, 4vw, 88px);
+    }
+
+    .journal-post .migrated-hero h1 {
+      max-width: none;
+      font-size: clamp(36px, 3.55vw, 84px);
+      line-height: 1.12;
+    }
+
+    .journal-post .migrated-hero p:not(.migrated-kicker) {
+      max-width: 36em;
+      font-size: clamp(23px, 1.55vw, 34px);
+      line-height: 1.55;
+    }
+
+    .journal-post .migrated-content :global(h2:first-child) {
+      margin-top: 0;
+    }
+
+    .journal-post .migrated-article.is-luminance {
+      width: clamp(860px, calc(34vw + 400px), 1260px);
+    }
+  }
+
+  @media (min-width: 1180px) {
+    .journal-post .migrated-article:not(.is-luminance) .has-no-image > div {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(40px, 5vw, 80px);
+      align-items: center;
+    }
+
+    .journal-post .has-no-image .migrated-kicker { grid-column: 1 / -1; }
+    .journal-post .migrated-article:not(.is-luminance) .has-no-image p:not(.migrated-kicker) {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .journal-post .migrated-content,
+    .journal-post :global(.nd-filter-table__copy) {
+      font-size: clamp(25px, 1.3vw, 30px);
+      line-height: 1.7;
+    }
   }
 
   @media (max-width: 900px) {

@@ -602,6 +602,38 @@ const collectionSchema = {
     outline-offset: 10px;
   }
 
+  @media (min-width: 1180px) {
+    .journal-index {
+      width: min(var(--journal-width), calc(100% - 80px));
+    }
+
+    .journal-card h3,
+    .pinned-post__body strong {
+      max-width: 18em;
+      text-wrap: balance;
+    }
+
+    .journal-card h3 { font-size: clamp(26px, 1.95vw, 44px); }
+    .pinned-post__body strong { font-size: clamp(35px, 2.3vw, 54px); }
+
+    .journal-card__description,
+    .pinned-post__description {
+      font-size: clamp(17px, calc(10px + .58vw), 24px);
+      max-width: 29em;
+    }
+
+    .journal-card__meta,
+    .journal-card__cta,
+    .pinned-post__label,
+    .pinned-post__cta {
+      font-size: clamp(10px, .62vw, 14px);
+    }
+
+    .journal-card:not(.has-image) .journal-card__body {
+      grid-column: 1 / -1;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .pinned-post__media :global(img),
     .journal-card__image img {

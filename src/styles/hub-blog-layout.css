@@ -97,15 +97,42 @@
 @media (prefers-reduced-motion: reduce) {
   .article-surface .article-button { transition: none; }
 }
-@container article (min-width: 1000px) {
-  .article-surface.content-article .block-text.align-left .layout-single .rich-text > div,
-  .article-surface.content-article .block-text.align-left .layout-single .tiptap {
-    columns: 2;
-    column-gap: 48px;
-    orphans: 3;
-    widows: 3;
+/* Older exports set aspect-ratio to auto, losing the intrinsic placeholder
+   while a lazy image is pending. Give masonry the correct size on first paint. */
+.article-viewport .article-surface.content-article :is(.cover-image, .gallery-tile) img[width][height] {
+  aspect-ratio: auto attr(width type(<number>)) / attr(height type(<number>));
+}
+
+/* Published posts can include an earlier copy of the Hub stylesheet. Keep
+   the author's column layout and let large photographs use the full frame. */
+@container article (min-width: 1180px) {
+  .article-viewport .article-surface.content-article {
+    --blog-width: var(--journal-width);
+    font-size: clamp(18px, calc(8px + .9cqi), 32px);
+    line-height: 1.7;
   }
-  .article-surface.content-article .block-text .layout-single :is(h2, h3, h4) { column-span: all; }
+  .article-viewport .content-article .article-heading {
+    padding-block: clamp(36px, 2.6cqi, 56px) 36px;
+  }
+  .article-viewport .content-article .article-heading h1 {
+    font-size: clamp(60px, calc(36px + 2.2cqi), 92px);
+    margin-bottom: .2em;
+  }
+  .article-viewport .content-article .article-intro {
+    font-size: 1.23em;
+  }
+  .article-viewport .content-article .article-eyebrow,
+  .article-viewport .content-article .block-eyebrow,
+  .article-viewport .content-article .article-byline {
+    font-size: clamp(11px, .67cqi, 15px);
+  }
+  .article-viewport .content-article .article-eyebrow { margin-bottom: 16px; }
+  .article-viewport .content-article .article-byline { margin-top: 18px; }
+  .article-viewport .content-article .gallery-sequence {
+    gap: clamp(24px, 1.65cqi, 40px);
+  }
+  .article-viewport .content-article h2 { font-size: clamp(35px, 2.25cqi, 54px); }
+  .article-viewport .content-article h3 { font-size: clamp(29px, 1.8cqi, 44px); }
 }
 @container article (max-width: 767px) {
   .article-surface.content-article { --blog-gutter: 24px; }

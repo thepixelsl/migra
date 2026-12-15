@@ -103,6 +103,62 @@
   }
 }
 
+@media (max-width: 767px) {
+  main.fraser-editorial :is(.fraser-copy, .fraser-gallery__heading, .gallery-image-grid) {
+    width: calc(100% - 40px);
+  }
+}
+@media (min-width: 768px) {
+  main.fraser-editorial .fraser-gallery__heading {
+    width: var(--content-frame-width);
+  }
+}
+
+/* The Fraser portrait is 640px wide. Pair it with the title on desktop
+   instead of enlarging the portrait with the gallery. */
+@media (min-width: 1180px) {
+  html:root main.fraser-editorial {
+    padding-top: 40px;
+  }
+  main.fraser-editorial .fraser-breadcrumbs {
+    width: var(--content-frame-width);
+    margin-bottom: clamp(40px, 3vw, 64px);
+  }
+  main.fraser-editorial .fraser-hero {
+    display: grid;
+    grid-template-columns: 1fr min(40%, 640px);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: clamp(48px, 5vw, 100px);
+    text-align: left;
+  }
+  main.fraser-editorial .fraser-hero__kicker { grid-row: 2; }
+  :root main.fraser-editorial .fraser-hero h1 {
+    grid-row: 3;
+    max-width: none;
+    margin-inline: 0;
+    font-size: clamp(60px, 4.5vw, 105px);
+    text-wrap: balance;
+  }
+  main.fraser-editorial .fraser-hero__media {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+}
+
+@media (min-width: 1440px) {
+  .journal-post, .fraser-editorial {
+    --content-frame-width: var(--journal-width);
+    --gallery-story-width: var(--journal-width);
+  }
+  :is(.journal-post, .fraser-editorial) .masonry-gallery {
+    --masonry-gap: min(2.734375vw, 68px);
+  }
+  .fraser-editorial .fraser-copy__body p {
+    font-size: clamp(21px, 1.28vw, 29px);
+  }
+}
+
 @media (min-width: 1024px) {
   /* Balance prose between headings, so the reading order stays local to each
      section rather than running down one very long newspaper column. */
