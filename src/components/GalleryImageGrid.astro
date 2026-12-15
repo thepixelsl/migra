@@ -44,11 +44,19 @@ const galleryItems = columns.flat().filter(Boolean);
 const getGalleryItemStyle = (item: GalleryImage) => {
   return `--image-aspect: ${item.image.width} / ${item.image.height}`;
 };
-const galleryImageSizes = "(max-width: 767px) calc(100vw - 64px), 27.865vw";
+// Keep the narrowest original at native size or smaller on desktop.
+const smallestPhoto = Math.min(...galleryItems.map(item => item.image.width));
+const compact = smallestPhoto < 500;
+const galleryImageSizes = [
+  "(max-width: 767px) calc(100vw - 64px)",
+  ...(compact ? ["(min-width: 1540px) min(calc(12.525vw + 104px), 419px)"] : []),
+  "min(27.865vw, 600px)",
+].join(", ");
 ---
 
 <section
-  class="gallery-image-grid masonry-gallery"
+  class:list={["gallery-image-grid", "masonry-gallery", { "has-small-photos": compact }]}
+  style={galleryItems.length ? `--photo-limit: ${smallestPhoto}px` : undefined}
   data-masonry-gallery
   aria-label={label}
   data-track-section={sectionId}
@@ -118,6 +126,21 @@ const galleryImageSizes = "(max-width: 767px) calc(100vw - 64px), 27.865vw";
     width: var(--gallery-story-width);
     margin: 4.6875vw 0 0 50%;
     transform: translateX(-50%);
+  }
+
+  @media (min-width: 768px) {
+    .gallery-image-grid {
+      max-width: calc(var(--masonry-columns) * (var(--photo-limit) + var(--masonry-gap)) - var(--masonry-gap));
+    }
+  }
+
+  /* The two Getting Ready series include 419px originals. Fit another
+     column before three columns would require enlarging those files. */
+  @media (min-width: 1540px) {
+    .gallery-image-grid.has-small-photos {
+      --masonry-columns: 4;
+      --masonry-gap: min(3.3vw, 82px);
+    }
   }
 
   .gallery-image-grid__item {

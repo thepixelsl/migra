@@ -60,6 +60,19 @@
     max-width: none;
   }
 }
+/* Let a single photo keep its native width in a wide row. Preserve
+   multi-column tiles and keep overlay text aligned with its photograph. */
+@media (min-width: 1440px) {
+  body .article-surface.content-gallery .gallery-tile img[width],
+  body .article-surface.content-gallery section.block-image figure img[width] {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  body .article-surface.content-gallery .block-overlay .block-inner:has(.overlay-image img[width="1600"]) {
+    max-width: 1600px;
+  }
+}
 @media (min-width: 1024px) {
   body .article-surface.content-gallery .block-text .layout-single .rich-text {
     column-count: 2;

@@ -850,8 +850,12 @@ const schemaGraph = {
     color: var(--ink);
   }
 
+  @media (min-width: 1440px) {
+    .contact-page { --contact-width: var(--content-frame-width); }
+  }
+
   .contact-page main {
-    width: min(calc(1080px + var(--desktop-width-extra, 0px)), calc(100% - 40px));
+    width: min(var(--contact-width, 1080px), calc(100% - 40px));
     margin: 0 auto;
     padding: clamp(26px, 5vw, 70px) 0 clamp(76px, 9vw, 132px);
   }
@@ -1220,7 +1224,7 @@ const schemaGraph = {
   }
 
   .contact-footer {
-    width: min(calc(1080px + var(--desktop-width-extra, 0px)), calc(100% - 40px));
+    width: min(var(--contact-width, 1080px), calc(100% - 40px));
     margin: 0 auto;
     padding: 26px 0 44px;
     display: flex;
@@ -1255,7 +1259,7 @@ const schemaGraph = {
     }
 
     .contact-context__image {
-      width: min(100%, 300px);
+      width: min(100%, 229px);
       justify-self: end;
     }
 

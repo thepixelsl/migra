@@ -275,12 +275,12 @@ const collectionSchema = {
 
               return (
                 <article
-                  class:list={["journal-card", { "has-image": post.cardImage, "journal-card--color-proofing": post.path === colorProofingPost.path }]}
+                  class:list={["journal-card", { "has-image": post.cardImage }]}
                   aria-labelledby={titleId}
                 >
                   <a class="journal-card__link" href={post.path} aria-labelledby={titleId}>
                     {post.cardImage && (
-                      <span class="journal-card__image">
+                      <span class="journal-card__image" style={`max-width: ${post.cardImage.width}px`}>
                         <img
                           src={post.cardImage.src}
                           width={post.cardImage.width}
@@ -518,6 +518,8 @@ const collectionSchema = {
   }
 
   .journal-card__image {
+    width: 100%;
+    justify-self: center;
     display: block;
     overflow: hidden;
     background: #f3efe9;
@@ -528,12 +530,6 @@ const collectionSchema = {
     width: 100%;
     height: auto;
     transition: opacity 300ms ease, transform 500ms ease;
-  }
-
-  .journal-card--color-proofing .journal-card__image {
-    width: 100%;
-    max-width: calc(323px + var(--desktop-width-extra, 0px) / 4);
-    justify-self: center;
   }
 
   .journal-card__link:hover .journal-card__image img {

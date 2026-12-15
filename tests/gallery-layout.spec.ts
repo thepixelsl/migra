@@ -69,7 +69,7 @@ const readLayout = async (page: Page, example: GalleryCase) =>
     };
   }, { gallerySelector: example.gallery, itemSelector: example.items });
 
-const expectShortestColumnMasonry = async (page: Page, example: GalleryCase) => {
+const expectShortestColumnMasonry = async (page: Page, example: GalleryCase, columns = 3) => {
   await expect(page.locator(example.items), example.path).toHaveCount(example.count);
   await expect.poll(
     () => page.locator(example.gallery).getAttribute("data-masonry-ready"),
@@ -77,13 +77,13 @@ const expectShortestColumnMasonry = async (page: Page, example: GalleryCase) => 
   ).toBe("true");
 
   const layout = await readLayout(page, example);
-  expect(layout.columns, example.path).toBe("3");
+  expect(layout.columns, example.path).toBe(String(columns));
   expect(layout.items.map(({ index }) => index), example.path).toEqual(
     Array.from({ length: example.count }, (_, index) => index),
   );
 
-  const columnWidth = (layout.gallery.width - layout.gap * 2) / 3;
-  const columnHeights = [0, 0, 0];
+  const columnWidth = (layout.gallery.width - layout.gap * (columns - 1)) / columns;
+  const columnHeights = Array.from({ length: columns }, () => 0);
 
   layout.items.forEach((item) => {
     const shortestHeight = Math.min(...columnHeights);
@@ -212,7 +212,45 @@ test("Astro gallery images declare the equal-column responsive slot", async ({ p
   });
 
   const sizes = await page.locator(".gallery-image-grid img").first().getAttribute("sizes");
-  expect(sizes).toBe("(max-width: 767px) calc(100vw - 64px), 27.865vw");
+  expect(sizes).toContain("(max-width: 767px) calc(100vw - 64px)");
+  expect(sizes).toContain("(min-width: 1540px) min(calc(12.525vw + 104px), 419px)");
+  expect(sizes).toContain("min(27.865vw, 600px)");
+});
+
+test("photo series grow with the journal frame without stretching small originals", async ({ page }) => {
+  for (const example of [galleryCases[0], longGalleryCases[0]]) {
+    await page.goto(baseUrl + example.path, { waitUntil: "domcontentloaded" });
+    for (const [width, target] of [[1440, 1280], [1539, 1339.4], [1540, 1340], [1920, 1568], [2560, 1920], [3840, 1920], [1440, 1280]]) {
+      await page.setViewportSize({ width, height: 1080 });
+      const columns = example === longGalleryCases[0] && width >= 1540 ? 4 : 3;
+      await expect.poll(async () => {
+        const { gallery, items, gap, columns: count } = await readLayout(page, example);
+        return Number(count) === columns && Math.abs(gallery.width - target) < 1 &&
+          Math.abs(gallery.left * 2 + gallery.width - width) <= 1 &&
+          items.every(item => item.width <= item.sourceWidth + .1 &&
+            Math.abs(item.width * columns + gap * (columns - 1) - target) < 1);
+      }).toBe(true);
+      await expectShortestColumnMasonry(page, example, columns);
+    }
+  }
+});
+
+test("desktop sections match the wide preview at the same viewport", async ({ page }) => {
+  const cases = [
+    ["/", ".intro.section-narrow"], ["/portfolio/", ".portfolio-overview-grid"],
+    ["/hochzeitsfotograf-preise/", ".pricing"], ["/kontakt/", ".contact-shell"],
+    ["/blog/", ".journal-index"], ["/gallery/paarshooting-mallorca/", ".gallery-image-grid"],
+  ];
+  for (const [url, selector] of cases) {
+    await page.goto(baseUrl + url, { waitUntil: "domcontentloaded" });
+    for (const [width, expected] of [[1440, 1280], [1920, 1568], [2560, 1920], [3840, 1920]]) {
+      await page.setViewportSize({ width, height: 1080 });
+      const box = await page.locator(selector).first().boundingBox();
+      expect(box?.width, url).toBeCloseTo(expected, 0);
+      expect(box?.x, url).toBeCloseTo((width - expected) / 2, 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), url).toBeLessThanOrEqual(1);
+    }
+  }
 });
 
 test("Jahrhunderthalle keeps its curated 75-image WebP gallery and lightbox", async ({ page }) => {

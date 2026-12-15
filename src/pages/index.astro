@@ -12,6 +12,7 @@ import MobileNavigation from "../components/MobileNavigation.astro";
 import DesktopNavigation from "../components/DesktopNavigation.astro";
 import EditorialReviewQuote from "../components/EditorialReviewQuote.astro";
 import { allGoogleReviews } from "../data/reviews";
+import bochumHomepageImage from "../assets/hochzeit-jahrhunderhalle-bochum/ART_1916-Bearbeitet.jpg";
 import priceCardImage from "../assets/home/hochzeitsreportage_hamburg_preise.jpg";
 import serviceCompassImage from "../assets/portfolio/traumhochzeit-hamburg.jpg";
 import trauterminHamburgImage from "../assets/trautermin-hamburg-online-reservieren/trautermin-hamburg-rathaus-titel.jpg";
@@ -112,9 +113,9 @@ const storyCards: StoryCard[] = [
     text: "Getting Ready, Portraits zwischen Backstein und Stahl sowie die Feier im Dampfgebläsehaus an der Jahrhunderthalle Bochum.",
     href: "/gallery/hochzeit-jahrhunderhalle-bochum/",
     linkLabel: "Hochzeit Jahrhunderthalle Bochum ansehen",
-    image: "/images/wedding-art-1916.webp",
-    width: 360,
-    height: 541,
+    imageAsset: bochumHomepageImage,
+    width: bochumHomepageImage.width,
+    height: bochumHomepageImage.height,
     alt: "Hochzeit an der Jahrhunderthalle Bochum im Ruhrgebiet",
   },
   {
@@ -723,7 +724,7 @@ const homepageSchema = {
                   src={article.image}
                   alt={article.alt}
                   widths={[420, 640, 768, 924]}
-                  sizes="(max-width: 620px) calc(100vw - 64px), (max-width: 900px) 46vw, (max-width: 1300px) 31vw, min(475px, 32vw)"
+                  sizes="(max-width: 620px) calc(100vw - 64px), (max-width: 900px) 46vw, (max-width: 1300px) 31vw, min(628px, 32vw)"
                   loading="lazy"
                   decoding="async"
                   format="webp"
@@ -805,7 +806,7 @@ const homepageSchema = {
           src={serviceCompassImage}
           alt="Brautpaar bei einer Hochzeitsreportage in Hamburg von Artbild-Fotografie"
           widths={[420, 640, 768, 960]}
-          sizes="(max-width: 620px) calc(88vw - 56px), (max-width: 900px) min(calc(88vw - 39px), 560px), (max-width: 1180px) 42vw, 500px"
+          sizes="(max-width: 620px) calc(88vw - 56px), (max-width: 900px) min(calc(88vw - 39px), 560px), (max-width: 1180px) 42vw, min(42vw, 768px)"
           loading="lazy"
           decoding="async"
           format="webp"

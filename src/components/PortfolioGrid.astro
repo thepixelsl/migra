@@ -306,7 +306,7 @@ const {
 
   @media (min-width: 1100px) {
     .portfolio-overview-grid {
-      width: min(calc(1040px + var(--desktop-width-extra, 0px)), calc(100% - 160px));
+      width: min(var(--content-frame-width), calc(100% - 160px));
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 138px 78px;
     }

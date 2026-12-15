@@ -146,6 +146,38 @@
   }
 }
 
+/* Let the surrounding sections expand, but keep the smaller standalone
+   photographs at their available resolution. */
+@media (min-width: 1440px) {
+  html:root main .about-hero__image {
+    max-width: 1435px;
+    margin-inline: auto;
+  }
+  html:root main .about-hero .about-hero__panel {
+    max-width: 1280px;
+  }
+  html:root main .about-image-band img {
+    max-width: 1384px;
+    margin-inline: auto;
+  }
+  html:root main .gr-guide .gr-guide-image-band {
+    max-width: 1336px;
+  }
+  html:root main .services-compass__media {
+    width: min(100%, 768px);
+  }
+  html:root main .flo-featured-links-1__image--landscape img {
+    width: min(100%, 768px);
+    height: auto;
+    justify-self: end;
+  }
+  html:root main .bridal-hero__image {
+    width: min(100%, 768px);
+    aspect-ratio: 768 / 513;
+    align-self: center;
+  }
+}
+
 @media (min-width: 1440px) {
   .journal-post, .fraser-editorial {
     --content-frame-width: var(--journal-width);

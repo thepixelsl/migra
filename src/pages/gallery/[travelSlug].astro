@@ -230,12 +230,12 @@ const schemaGraph = {
         <p>{description}</p>
       </header>
 
-      <figure class="travel-feature">
+      <figure class="travel-feature" style={`max-width: ${primaryImage.image.width}px`}>
         <Image
           src={primaryImage.image}
           alt={primaryImage.alt}
           widths={[720, 1040, 1440, 1800]}
-          sizes="(max-width: 760px) 92vw, min(82vw, 1280px)"
+          sizes="(max-width: 760px) 92vw, min(90vw, 1920px)"
           loading="eager"
           fetchpriority="high"
           decoding="async"
@@ -353,7 +353,7 @@ const schemaGraph = {
   }
 
   .travel-feature {
-    width: min(calc(1280px + var(--desktop-gallery-extra, 0px)), calc(100% - 44px));
+    width: min(var(--gallery-story-width), calc(100% - 44px));
     margin: clamp(58px, 7vw, 98px) auto 0;
     background: #eee9e3;
     overflow: hidden;

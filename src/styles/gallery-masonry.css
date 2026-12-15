@@ -1,5 +1,6 @@
 .masonry-gallery {
-  --masonry-gap: 2.734375vw;
+  --masonry-gap: min(2.734375vw, 68px);
+  --masonry-columns: 3;
   position: relative;
   column-gap: var(--masonry-gap);
   row-gap: var(--masonry-gap);
@@ -20,7 +21,7 @@
 
   .masonry-gallery:not([data-masonry-ready]) {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--masonry-columns), minmax(0, 1fr));
     align-items: start;
   }
 

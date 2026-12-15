@@ -1,11 +1,13 @@
 {
-  "title": "Artbild · Breitere Blogbeiträge und Mallorca-Galerie",
+  "title": "Artbild · Breite Desktopansicht für Seiten, Galerien und Blog",
   "paths": [
     "/", "/gallery/paarshooting-mallorca/", "/blog/",
     "/ella-und-die-vogue/", "/editorial-luzern/", "/after-wedding-hochzeit/",
     "/hochzeitsfotos-drucken-color-proofing/", "/braut-fotoshooting-fraser-suites-hamburg/",
     "/location-scouting-in-paris/", "/traum-hochzeit-location-hamburg/",
     "/unterwegs-in-baden-wuerttemberg/", "/trauung-im-rathaus-der-hansestadt-hamburg/",
-    "/wie-sollte-man-hochzeitsfotos-sichern/", "/nd-filter-tabelle/", "/luminanzmasken-photoshop-aktion/"
+    "/wie-sollte-man-hochzeitsfotos-sichern/", "/nd-filter-tabelle/", "/luminanzmasken-photoshop-aktion/",
+    "/portfolio/", "/hochzeitsfotograf-preise/", "/gallery/getting-ready-hamburg/",
+    "/about/", "/kontakt/"
   ]
 }

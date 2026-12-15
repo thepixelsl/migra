@@ -49,7 +49,7 @@ const layoutGallery = (gallery: HTMLElement) => {
   const computedStyle = window.getComputedStyle(gallery);
   const measuredGap = Number.parseFloat(computedStyle.columnGap);
   const gap = Number.isFinite(measuredGap) ? measuredGap : 0;
-  const columnCount = 3;
+  const columnCount = computedStyle.getPropertyValue("--masonry-columns").trim() === "4" ? 4 : 3;
   const columnWidth = (galleryWidth - gap * (columnCount - 1)) / columnCount;
   const columnHeights = Array.from({ length: columnCount }, () => 0);
 

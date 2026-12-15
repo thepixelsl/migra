@@ -13,8 +13,8 @@ import { packagePriceSchema } from "../../data/packagePriceSchema.mjs";
 import { PACKAGE_NAMES } from "../../lib/pricingTracking.mjs";
 import heroImage from "../../assets/hochzeitsfotograf-preise/ART9896-1-1.jpg";
 import pureMomentsImage from "../../assets/hochzeitsfotograf-niedersachsen/Hochzeit_Lauenbrueck_7587.jpg";
-import standesamtImage from "../../assets/hochzeitsfotograf-preise/ART_0074-Bearbeitet_print.jpg";
-import reportageImage from "../../assets/hochzeitsfotograf-preise/ART_3680-Bearbeitet-Wiederhergestellt_web.jpg";
+import standesamtImage from "../../assets/traumhochzeit-hamburg/ART_0074-Bearbeitet_print-768x1151.jpg";
+import reportageImage from "../../assets/traumhochzeit-paris-2019/ART_3680-Bearbeitet-Wiederhergestellt_web.jpg";
 
 import content from '../../data/pricing-page.json';
 import {pricingText,formatPricingEuro} from '../../lib/pricing-content.mjs';
@@ -222,7 +222,7 @@ const schemaGraph = {
               width={heroSize.width}
               height={heroSize.height}
               widths={[520, 760, 1040, 1384]}
-              sizes="(max-width: 620px) calc(100vw - 56px), (max-width: 1099px) 400px, 460px"
+              sizes="(max-width: 620px) calc(100vw - 56px), (max-width: 1099px) 400px, clamp(460px, calc(20vw + 172px), 680px)"
               format="webp"
               quality={88}
               loading="eager"
@@ -453,7 +453,7 @@ const schemaGraph = {
               width={typeof faqMedia==='string'?content.images.faq.width:faqMedia.width}
               height={typeof faqMedia==='string'?content.images.faq.height:faqMedia.height}
               alt={content.images.faq.alt}
-              widths={[264, 323]}
+              widths={[264, 323, 646]}
               sizes="(max-width: 379px) calc(100vw - 56px), 323px"
               loading="lazy"
               decoding="async"
@@ -598,7 +598,7 @@ const schemaGraph = {
   .pricing-hero__actions { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-top: 30px; }
   .pricing-hero__actions a, .pricing-cta a { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 13px 24px; border: 1px solid #65635e; color: var(--pricing-text); font-family: "Raleway", Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .12em; line-height: 1.5; text-decoration: none; text-align: center; text-transform: uppercase; }
   .pricing-hero__actions a + a { padding: 12px 0; border-color: transparent; text-decoration: underline; text-underline-offset: 5px; }
-  .pricing-hero__image { width: 100%; max-width: 460px; margin: 0 auto; background: var(--pricing-paper); }
+  .pricing-hero__image { width: 100%; max-width: clamp(460px, calc(20vw + 172px), 680px); margin: 0 auto; background: var(--pricing-paper); }
   .pricing-hero__image :global(img) { display: block; width: 100%; height: auto; object-fit: contain; }
   .pricing-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; margin: clamp(42px, 6vw, 80px) 0 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .pricing-toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 2px; color: var(--pricing-text); font-size: 16px; line-height: 1.5; text-underline-offset: 5px; }
