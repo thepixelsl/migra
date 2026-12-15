@@ -247,6 +247,37 @@ const schemaGraph = {
   <meta name="twitter:creator" content="@artbild">
   <meta name="twitter:image" content={primaryImageUrl}>
   <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)}></script>
+  <style is:inline media="(width > 1920px)">
+    body.mallorca-page {
+      /* Preserve the proportions at 1920px up to a viewport of 2560px. */
+      --mallorca-unit: calc(min(100vw, 2560px) / 1920);
+      /* Share the extra height of the introduction across three upper gaps. */
+      --mallorca-trim: calc((min(100vw, 2560px) - 1920px) / 16);
+    }
+
+    body.mallorca-page .site-breadcrumb {
+      margin-top: calc(76px - var(--mallorca-trim));
+    }
+
+    body.mallorca-page .mallorca-article {
+      padding-top: calc(66px - var(--mallorca-trim));
+    }
+
+    body.mallorca-page .mallorca-article .mallorca-hero h1 {
+      margin-top: calc(108px - var(--mallorca-trim));
+    }
+
+    body.mallorca-page .mallorca-intro {
+      width: min(36em, 100%);
+      font-size: calc(22 * var(--mallorca-unit));
+    }
+
+    body.mallorca-page .gallery-image-grid {
+      --gallery-story-width: calc(1352 * var(--mallorca-unit));
+      --masonry-gap: calc(52.5 * var(--mallorca-unit));
+      margin-top: calc(90 * var(--mallorca-unit));
+    }
+  </style>
 </head>
 <body class="gallery-template mallorca-page">
   <header class="gallery-header">
