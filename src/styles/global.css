@@ -416,6 +416,7 @@ a {
   transition-duration: 1000ms;
 }
 
+.hero-slider:not(.is-ready) .hero-slider__slide,
 .hero-slider.is-dragging .hero-slider__slide {
   transition: none;
 }
@@ -432,7 +433,7 @@ a {
   object-position: var(--focus-x, 50%) var(--focus-y, 50%);
 }
 
-.hero-slider__slide img:not([src]):not([srcset]) {
+.hero-slider__slide img:first-child:not([src]):not([srcset]) {
   visibility: hidden;
 }
 

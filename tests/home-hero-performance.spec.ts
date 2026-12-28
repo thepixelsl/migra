@@ -149,3 +149,41 @@ test("mobile hero starts and advances when external slider scripts are unavailab
   await expect(activeImage).toHaveAttribute("alt", "Braut beim Fotoshooting in Paris");
   await expect(activeImage).toHaveAttribute("alt", "Lachende Braut vor dem Eiffelturm");
 });
+
+test.describe("opening photographs without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  for (const [width, height, mode, focus, count] of [
+    [390, 844, "mobile", "97% 99%", 3],
+    [844, 390, "mobile", "97% 99%", 5],
+    [1440, 980, "desktop", "72% 98%", 5],
+  ] as const) {
+    test(`opening strip at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const requests: string[] = [];
+      page.on("request", (req) => {
+        if (req.resourceType() === "image" && req.url().includes("paris_braut_fotoshooting-17")) {
+          requests.push(req.url());
+        }
+      });
+      await page.goto(baseUrl, { waitUntil: "load" });
+      const track = page.locator(`.hero-slider--${mode}`);
+      const first = track.locator(".is-initial img");
+      await expect(first).toHaveAttribute("loading", "eager");
+      await expect(first).toHaveAttribute("fetchpriority", "high");
+      await expect(first).toHaveCSS("object-position", focus);
+      await expect(first).toHaveAttribute("srcset", /240w/);
+      const measured = await track.evaluate((root) => {
+        const rect = root.getBoundingClientRect();
+        const center = root.querySelector(".is-initial")!.getBoundingClientRect();
+        const rendered = [...root.querySelectorAll("img")].filter(img => {
+          const box = img.getBoundingClientRect();
+          return box.right > rect.left + 1 && box.left < rect.right - 1 && img.naturalWidth;
+        });
+        return { count: rendered.length, error: Math.abs(center.x + center.width / 2 - rect.x - rect.width / 2) };
+      });
+      expect(measured.count).toBe(count);
+      expect(measured.error).toBeLessThan(1);
+      expect(requests).toHaveLength(1);
+    });
+  }
+});

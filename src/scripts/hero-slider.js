@@ -24,9 +24,7 @@
       this.deltaX = 0;
       this.dragOffset = 0;
       this.preloadTimer = 0;
-      this.neighborTimer = 0;
       this.preloadQueue = [];
-      this.neighborQueue = [];
       this.pendingSlide = null;
       this.running = false;
       this.onPointerDown = this.onPointerDown.bind(this);
@@ -43,8 +41,6 @@
       this.root.setAttribute("aria-live", "off");
 
       this.slides.forEach((slide, index) => {
-        slide.style.setProperty("--focus-x", `${slide.dataset.focusX || 50}%`);
-        slide.style.setProperty("--focus-y", `${slide.dataset.focusY || 50}%`);
         slide.setAttribute("aria-label", `${index + 1} von ${this.slides.length}`);
       });
 
@@ -58,7 +54,13 @@
       document.addEventListener("visibilitychange", this.onVisibilityChange);
 
       this.render(true, true);
-      this.queueNeighborImages();
+      this.loadVisible(this.index);
+      if ("ResizeObserver" in window) {
+        this.resizeObserver = new ResizeObserver(() => {
+          if (this.running) this.loadVisible(this.index);
+        });
+        this.resizeObserver.observe(this.viewport);
+      }
       this.queueDeferredImages();
       this.root.classList.add("is-ready");
 
@@ -70,7 +72,7 @@
       this.pause();
       this.clearPendingSlide();
       this.clearPreloadTimer();
-      this.clearNeighborTimer();
+      this.resizeObserver?.disconnect();
       this.root.classList.remove("is-ready", "is-dragging");
       this.root.hidden = true;
       this.root.querySelectorAll('img[fetchpriority="high"]').forEach((image) => {
@@ -118,11 +120,21 @@
       return Boolean((image.currentSrc || image.src) && image.complete && image.naturalWidth > 0);
     }
 
-    prepareSlide(slideIndex) {
-      const slide = this.slides[slideIndex];
-      if (!slide) return false;
-      this.loadImage(slide, { eager: true });
-      return this.imageIsReady(slide);
+    visibleSlides(center) {
+      // Include partially visible edge photos. The strip changes width on rotation.
+      const width = this.slides[center].getBoundingClientRect().width;
+      const limit = width ? (this.viewport.clientWidth / width + 1) / 2 : 1;
+      const count = this.slides.length;
+      return this.slides.filter((_, index) => {
+        const distance = Math.abs(index - center);
+        return Math.min(distance, count - distance) < limit;
+      });
+    }
+
+    loadVisible(center) {
+      const photos = this.visibleSlides(center);
+      photos.forEach((slide) => this.loadImage(slide, { eager: true }));
+      return photos;
     }
 
     goTo(slideIndex, automatic = false) {
@@ -131,38 +143,46 @@
       const targetIndex = (slideIndex + count) % count;
       this.clearPendingSlide();
 
-      if (!this.prepareSlide(targetIndex)) {
-        const slide = this.slides[targetIndex];
-        const image = slide.querySelector("img");
-        const pending = {
-          image, automatic,
-          loaded: () => {
-            if (this.pendingSlide !== pending || !this.imageIsReady(slide)) return;
-            this.clearPendingSlide();
-            if (!this.running || document.hidden || (automatic && this.isPaused())) return;
-            this.showSlide(targetIndex);
-          },
-          failed: () => {
-            if (this.pendingSlide === pending) this.clearPendingSlide();
-          },
-        };
-        this.pendingSlide = pending;
-        image.addEventListener("load", pending.loaded);
-        image.addEventListener("error", pending.failed);
-        // A cached image may have finished between preparation and listening.
-        if (this.imageIsReady(slide)) pending.loaded();
-        this.queueNeighborImages();
+      // A lazy image outside the viewport can otherwise enter as a blank tile.
+      const waiting = this.loadVisible(targetIndex).filter(slide => !this.imageIsReady(slide));
+      if (!waiting.length) {
+        this.showSlide(targetIndex);
         return;
       }
-
-      this.showSlide(targetIndex);
+      if (this.dragOffset) {
+        this.dragOffset = 0;
+        this.render();
+      }
+      const pending = {
+        images: waiting.map(slide => slide.querySelector("img")),
+        automatic,
+        loaded: () => {
+          if (this.pendingSlide !== pending || !waiting.every(slide => this.imageIsReady(slide))) return;
+          this.clearPendingSlide();
+          if (!this.running || document.hidden || (automatic && this.isPaused())) return;
+          this.showSlide(targetIndex);
+        },
+        failed: () => {
+          if (this.pendingSlide === pending) this.clearPendingSlide();
+        },
+      };
+      this.pendingSlide = pending;
+      for (const image of pending.images) {
+        image.addEventListener("load", pending.loaded);
+        image.addEventListener("error", pending.failed);
+      }
+      // Cover cached images whose load/error event preceded registration.
+      if (pending.images.some(image => image.complete && image.currentSrc && !image.naturalWidth)) pending.failed();
+      else pending.loaded();
     }
 
     clearPendingSlide() {
       const pending = this.pendingSlide;
       if (!pending) return;
-      pending.image.removeEventListener("load", pending.loaded);
-      pending.image.removeEventListener("error", pending.failed);
+      for (const image of pending.images) {
+        image.removeEventListener("load", pending.loaded);
+        image.removeEventListener("error", pending.failed);
+      }
       this.pendingSlide = null;
     }
 
@@ -170,7 +190,6 @@
       this.index = targetIndex;
       this.dragOffset = 0;
       this.render(true);
-      this.queueNeighborImages();
       // Give each displayed photograph its full interval, even after a slow load.
       if (this.timer) {
         this.pause();
@@ -211,6 +230,7 @@
 
     onPointerDown(event) {
       if (event.pointerType === "mouse") return;
+      this.clearPendingSlide();
       this.pointerId = event.pointerId;
       this.startX = event.clientX;
       this.startY = event.clientY;
@@ -235,7 +255,7 @@
       if (event.pointerId !== this.pointerId) return;
       this.root.classList.remove("is-dragging");
 
-      if (Math.abs(this.deltaX) > 35) {
+      if (event.type !== "pointercancel" && Math.abs(this.deltaX) > 35) {
         this.deltaX < 0 ? this.next() : this.previous();
       } else {
         this.dragOffset = 0;
@@ -250,7 +270,7 @@
       const image = slide.querySelector("img");
       if (!image) return;
 
-      image.loading = eager ? "eager" : "lazy";
+      if (eager && image.loading !== "eager") image.loading = "eager";
       image.decoding = "async";
       if (priority) image.setAttribute("fetchpriority", "high");
 
@@ -278,39 +298,6 @@
       this.scheduleNextDeferredImage();
     }
 
-    queueNeighborImages() {
-      const radius = this.mode === "desktop" ? 3 : 1;
-      const neighbors = this.slides
-        .map((slide, slideIndex) => ({ slide, distance: Math.abs(this.offsetFor(slideIndex)) }))
-        .filter((item) =>
-          item.distance > 0
-          && item.distance <= radius
-          && item.slide.querySelector("img[data-src], img[data-srcset]")
-        )
-        .sort((a, b) => a.distance - b.distance)
-        .map((item) => item.slide);
-
-      if (this.mode === "mobile") {
-        neighbors.forEach((slide) => this.loadImage(slide));
-        this.neighborQueue = [];
-        return;
-      }
-
-      this.neighborQueue = neighbors;
-      this.scheduleNextNeighborImage();
-    }
-
-    scheduleNextNeighborImage() {
-      this.clearNeighborTimer();
-      if (!this.neighborQueue.length) return;
-
-      this.neighborTimer = window.setTimeout(() => {
-        const slide = this.neighborQueue.shift();
-        if (slide) this.loadImage(slide);
-        this.scheduleNextNeighborImage();
-      }, 120);
-    }
-
     scheduleNextDeferredImage() {
       this.clearPreloadTimer();
       if (!this.preloadQueue.length) return;
@@ -330,11 +317,6 @@
       this.preloadTimer = 0;
     }
 
-    clearNeighborTimer() {
-      if (!this.neighborTimer) return;
-      window.clearTimeout(this.neighborTimer);
-      this.neighborTimer = 0;
-    }
   }
 
   const desiredMode = () => (mobileQuery.matches ? "mobile" : "desktop");
@@ -355,6 +337,11 @@
         instances.delete(root);
       } else if (!shouldRun) {
         root.hidden = true;
+        const initial = root.querySelector(".is-initial img");
+        if (initial) {
+          initial.removeAttribute("fetchpriority");
+          initial.loading = "lazy";
+        }
       }
     });
   };

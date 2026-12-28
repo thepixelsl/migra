@@ -4,9 +4,9 @@ import type { ImageMetadata } from "astro";
 
 type Props = {
   src: ImageMetadata;
-  fallbackSrc: string;
   alt: string;
   deferred?: boolean;
+  openingMedia?: string;
   priority?: boolean;
 };
 
@@ -14,6 +14,7 @@ const {
   src,
   alt,
   deferred = true,
+  openingMedia,
   priority = false,
 } = Astro.props;
 
@@ -38,7 +39,7 @@ const webp = await getImage({
 
 const aspect = src.width / src.height;
 // Reuse the largest existing responsive variant as the standard img fallback.
-// Its activation remains controlled by the existing slider loading queue.
+// Off-screen slides keep the same candidates for the loading queue.
 const fallback = webp.srcSet.values.at(-1)?.url ?? webp.src;
 
 const responsiveSizes = (
@@ -87,6 +88,7 @@ const sizes = [
 ---
 
 <picture class="hero-slider__picture">
+  {openingMedia && <source media={openingMedia} srcset={webp.srcSet.attribute} sizes={sizes} />}
   <img
     src={deferred ? undefined : fallback}
     data-src={deferred ? fallback : undefined}
