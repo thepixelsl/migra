@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { onRequestPost } from "../functions/api/contact.js";
+import { onRequestPost as startInquiry } from "../functions/api/inquiry-start.js";
 import { createBunnyDatabase } from "../server/bunny-database.mjs";
 
 async function contactFixture(t) {
@@ -27,8 +28,9 @@ async function contactFixture(t) {
   return { database, delivered, env };
 }
 
-function submit(env, { email = "contact@example.test", ip = "192.0.2.10" } = {}) {
+function submit(env, { email = "contact@example.test", ip = "192.0.2.10", token } = {}) {
   const form = new FormData();
+  if (token) form.set("form_token", token);
   form.set("name", "Test Person");
   form.set("email", email);
   form.set("request_type", "tfp");
@@ -49,6 +51,19 @@ function submit(env, { email = "contact@example.test", ip = "192.0.2.10" } = {})
     env,
   });
 }
+
+test("parallel submits with a single timing token only reserve and deliver once", async t => {
+  const { database, delivered, env } = await contactFixture(t);
+  const { token } = await (await startInquiry({ env })).json();
+  const responses = await Promise.all([submit(env, { token }), submit(env, { token })]);
+  assert.deepEqual(responses.map(r => r.status).sort(), [200, 409]);
+  const duplicate = await responses.find(r => r.status === 409).json();
+  assert.equal(duplicate.ok, false);
+  assert.equal(duplicate.requestId, undefined);
+  assert.equal(delivered.length, 1);
+  const { rows } = await database.client.execute("SELECT status FROM contact_requests");
+  assert.deepEqual(rows.map(row => row.status), ["delivered"]);
+});
 
 for (const quotaKey of ["IP", "email"]) {
   test(`parallel submissions sharing an ${quotaKey} use at most three contact slots`, async (t) => {

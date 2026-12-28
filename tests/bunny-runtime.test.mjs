@@ -1174,6 +1174,23 @@ test("keeps public date reservations atomic in the Durable Object", async () => 
   assert.equal(storage.alarmAt, null);
 });
 
+test("starts each contact form independently, without a cache, cookies or contact rows", async () => {
+  const start = async () => {
+    const response = await fetch(`${baseUrl}/api/inquiry-start`, { method: "POST" });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("set-cookie"), null);
+    const { token } = await response.json();
+    assert.ok(token);
+    return token;
+  };
+  const first = await start();
+  assert.notEqual(first, await start());
+  const { rows } = await runtime.database.client.execute("SELECT id FROM contact_requests");
+  assert.equal(rows.length, 0);
+  assert.equal(sentMessages.length, 0);
+});
+
 test("accepts a valid contact request through the injected Node mailer", async () => {
   const form = new FormData();
   form.set("name", "Test Paar");

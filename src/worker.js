@@ -3,6 +3,7 @@ import * as agentAvailability from "../functions/api/agent-availability.js";
 import * as adminAvailability from "../functions/api/admin/availability.js";
 import * as adminAgentRequests from "../functions/api/admin/agent-requests.js";
 import * as contact from "../functions/api/contact.js";
+import * as inquiryStart from "../functions/api/inquiry-start.js";
 import { assertAdminAccess } from "../functions/_availability.js";
 import { legacyContentRedirect } from "./lib/legacyRedirects.mjs";
 import { webStorySecurityPolicy } from "./lib/webStorySecurity.mjs";
@@ -74,6 +75,7 @@ function pageContext(request, env, ctx) {
     request,
     env,
     params: {},
+    receivedAt: ctx.receivedAt,
     waitUntil: ctx.waitUntil.bind(ctx),
     passThroughOnException: ctx.passThroughOnException?.bind(ctx),
   };
@@ -130,6 +132,10 @@ export default {
           Location: destination.toString(),
         },
       }));
+    }
+
+    if (url.pathname === "/api/inquiry-start") {
+      return withSecurityHeaders(await handlePagesFunction(inquiryStart, request, env, ctx));
     }
 
     if (url.pathname === "/api/contact") {

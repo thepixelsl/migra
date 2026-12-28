@@ -31,7 +31,7 @@ function reviewReasons(message) {
   return reasons;
 }
 
-export async function reviewContact(payload, request) {
+export async function reviewContact(payload, request, elapsedMs) {
   // Only use the declared client category, without a network or IP lookup.
   const agent = await reportedAgentIdentity(request);
   const declared = SELF_DECLARED.test(payload.message);
@@ -40,14 +40,13 @@ export async function reviewContact(payload, request) {
   if (declared) signals.push("Die Nachricht bezeichnet sich als KI-Anfrage.");
   if (agent.botName) signals.push(`Gemeldete Bot-Kennung: ${agent.clientLabel} (ungeprüft).`);
   else if (agent.identitySource === "automation") signals.push("Technischer Hinweis auf eine automatisierte Übermittlung.");
-  const elapsed = Date.now() - payload.loadedAt;
-  if (payload.jsEnabled && payload.loadedAt > 0 && elapsed >= 0 && elapsed < MIN_SUBMIT_TIME_MS) {
-    signals.push("Sehr schnell abgesendet, eventuell durch Vorbelegung.");
-  }
+  const fast = Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs < MIN_SUBMIT_TIME_MS;
+  if (fast) signals.push("In weniger als 3,5 Sekunden abgesendet, eventuell durch Vorbelegung.");
+  if (!Number.isFinite(elapsedMs)) signals.push("Die Ausfülldauer konnte nicht ermittelt werden.");
   const reasons = reviewReasons(payload.message);
   const labels = [];
+  if (fast) labels.push("[Bot-Verdacht]");
   if (bot) labels.push("[Bot-Hinweis]");
-  else if (signals.length) labels.push("[Bot-Verdacht]");
   if (reasons.length) labels.push("[Bitte prüfen]");
   return { bot, labels, notes: [...signals, ...reasons] };
 }

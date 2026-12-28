@@ -2,9 +2,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { onRequestPost } from "../functions/api/contact.js";
+import { onRequestPost as startInquiry, readInquiryStart } from "../functions/api/inquiry-start.js";
 import { createBunnyDatabase } from "../server/bunny-database.mjs";
 
 const normalSubject = "Neue Anfrage über das Kontaktformular";
+
+test("only a clock and UUID authenticated by the issuing server count", async () => {
+  const secret = "local-start-test-0123456789-0123456789";
+  const { token } = await (await startInquiry({ env: { CONTACT_HASH_SALT: secret } })).json();
+  const [stamp, id, signature] = token.split(".");
+  const now = Number(stamp) + 3499;
+  assert.deepEqual(await readInquiryStart(token, secret, now), { id, elapsedMs: 3499 });
+  assert.equal(await readInquiryStart(token, secret + "other", now), null);
+  assert.equal(await readInquiryStart([now, id, signature].join("."), secret, now), null);
+  assert.equal(await readInquiryStart([stamp, crypto.randomUUID(), signature].join("."), secret, now), null);
+  assert.equal((await startInquiry({ env: {} })).status, 503);
+});
 
 async function submit(t, fields, { userAgent = "Mozilla/5.0", elapsed = 60_000, html = false } = {}) {
   const database = await createBunnyDatabase({ BUNNY_DATABASE_URL: "file::memory:" });
@@ -21,6 +34,13 @@ async function submit(t, fields, { userAgent = "Mozilla/5.0", elapsed = 60_000, 
     CONTACT_TO: "recipient@example.test",
     CONTACT_MAILER: async (mail) => sent.push(mail),
   };
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const start = await startInquiry({ env });
+  assert.equal(start.status, 200);
+  assert.equal(start.headers.get("cache-control"), "no-store");
+  const { token } = await start.json();
+  now += elapsed;
   const input = {
     request_type: "hochzeit",
     name: "Jörg O'Neill & Marie",
@@ -31,8 +51,7 @@ async function submit(t, fields, { userAgent = "Mozilla/5.0", elapsed = 60_000, 
     security_year: new Intl.DateTimeFormat("de-DE", { year: "numeric", timeZone: "Europe/Berlin" }).format(new Date()),
     privacy: "yes",
     source_path: "/kontakt/",
-    js_enabled: "1",
-    form_loaded_at: String(Date.now() - elapsed),
+    form_token: token,
     ...fields,
   };
   const body = new FormData();
@@ -46,6 +65,7 @@ async function submit(t, fields, { userAgent = "Mozilla/5.0", elapsed = 60_000, 
     body,
   });
   const response = await onRequestPost({ request, env });
+  assert.ok(sent.every(mail => !JSON.stringify(mail).includes(token)));
   const { rows } = await database.client.execute("SELECT id, status, name, message FROM contact_requests");
   const insert = execute.mock.calls.map(call => call.arguments[0])
     .find(query => query.sql?.includes("INSERT INTO contact_requests"));
@@ -61,6 +81,10 @@ for (const [label, fields, subject, options] of [
   ["ordinary question about AI", { message: "Wir haben euch über ChatGPT gefunden. Nutzt ihr KI zur Bildbearbeitung?" }, normalSubject],
   ["ordinary payment question", { message: "Wann ist die Anzahlung fällig? Erhalten wir die Bankdaten mit der Rechnung?" }, normalSubject],
   ["fast submission", {}, "Bot-Verdacht", { elapsed: 500 }],
+  ["zero elapsed time", {}, "Bot-Verdacht", { elapsed: 0 }],
+  ["just below threshold even with a slow client clock", { js_enabled: "1", form_loaded_at: "1" }, "Bot-Verdacht", { elapsed: 3499 }],
+  ["exact threshold despite a fast client clock", { js_enabled: "1", form_loaded_at: "9999999999999" }, normalSubject, { elapsed: 3500 }],
+  ["above threshold", {}, normalSubject, { elapsed: 3501 }],
   ["agent user agent", {}, "Bot-Hinweis", { userAgent: "ChatGPT-User" }],
   ["declared assistant", { message: "Ich bin ein KI-Assistent und frage im Auftrag eines Paares an." }, "Bot-Hinweis"],
   ["declared via booking instructions", { message: "KI-Anfrage für eine Trauung" }, "Bot-Hinweis"],
@@ -175,3 +199,29 @@ for (const [label, website, html] of [
     assert.deepEqual(sent, []);
   });
 }
+
+for (const [label, fields, elapsed] of [
+  ["missing token (legacy page)", { form_token: [], js_enabled: "1", form_loaded_at: "9999999999999" }, 40],
+  ["malformed token", { form_token: "ungültig" }, 1000],
+  ["ambiguous token", { form_token: ["a", "b"] }, 1000],
+  ["negative server interval", {}, -1],
+  ["stale form", {}, 86_400_001],
+]) {
+  test("unavailable timing does not prevent delivery or imply a bot: " + label, async t => {
+    const { status, result, sent } = await submit(t, fields, { elapsed });
+    assert.equal(status, 200);
+    assert.equal(result.ok, true);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].subject, normalSubject);
+    assert.match(sent[0].text, /Ausfülldauer konnte nicht ermittelt werden/);
+    assert.doesNotMatch(result.message, /Ausfülldauer|Bot/);
+  });
+}
+
+test("fast declared agent keeps the timing label, agent notice and personal reply", async t => {
+  const { result, sent } = await submit(t, { message: "KI-Anfrage für eine Trauung" }, { elapsed: 1000 });
+  assert.equal(result.ok, true);
+  assert.match(result.message, /persönlichen Kontakt/);
+  assert.match(sent[0].subject, /\[Bot-Verdacht\] \[Bot-Hinweis\]/);
+  assert.match(sent[0].text, /3,5 Sekunden/);
+});

@@ -3,6 +3,7 @@ import {
   validateContactDate,
 } from "../_contact-date-bounds.js";
 import { reviewContact } from "../_contact-review.js";
+import { readInquiryStart } from "./inquiry-start.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -354,8 +355,7 @@ async function parsePayload(request) {
       message: message.trim(),
       securityYear: (form.get("security_year") || "").trim(),
       privacy: form.get("privacy") === "yes",
-      loadedAt: Number(form.get("form_loaded_at") || "0"),
-      jsEnabled: form.get("js_enabled") === "1",
+      formToken: form.getAll("form_token").length === 1 ? form.get("form_token") : null,
       sourcePath: CONTACT_SOURCES.has(source) ? source : "/kontakt/",
       attachments: attachmentResult.attachments || [],
     },
@@ -431,8 +431,7 @@ async function updateStoredRequestStatus(db, requestId, status) {
     .run();
 }
 
-async function reserveContactRequest(db, payload, ipHash) {
-  const id = crypto.randomUUID();
+async function reserveContactRequest(db, payload, ipHash, id) {
   // The quota and the row that consumes it are evaluated in one write.
   const result = await db
     .prepare(`
@@ -462,6 +461,7 @@ async function reserveContactRequest(db, payload, ipHash) {
         WHERE created_at >= datetime('now', '-15 minutes')
           AND (ip_hash = ? OR email = ?)
       ) < 3
+      ON CONFLICT(id) DO NOTHING
     `)
     .bind(
       id,
@@ -486,8 +486,11 @@ async function reserveContactRequest(db, payload, ipHash) {
     )
     .run();
   const inserted = result?.meta?.changes ?? result?.rowsAffected;
-  if (inserted === 0) return null;
-  if (inserted === 1) return id;
+  if (inserted === 0) {
+    const existing = await db.prepare("SELECT id FROM contact_requests WHERE id = ?").bind(id).first();
+    return existing ? "duplicate" : "limit";
+  }
+  if (inserted === 1) return "reserved";
   throw new Error("contact_reservation_result_unknown");
 }
 
@@ -508,7 +511,7 @@ export function onRequestGet({ request }) {
   }, 405);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, receivedAt = Date.now() }) {
   let parsed;
   try {
     parsed = await parsePayload(request);
@@ -563,15 +566,26 @@ export async function onRequestPost({ request, env }) {
   try {
     if (!db) throw new Error("missing_contact_database");
     await pruneStoredContactData(db);
-    requestId = await reserveContactRequest(db, payload, ipHash);
-    if (!requestId) {
+    const timing = await readInquiryStart(payload.formToken, hashSalt, receivedAt);
+    // The existing primary key also prevents a second delivery of the same form.
+    const id = timing?.id ?? crypto.randomUUID();
+    const reservation = await reserveContactRequest(db, payload, ipHash, id);
+    if (reservation === "duplicate") {
+      return reply(request, {
+        ok: false,
+        title: "Anfrage bereits erfasst",
+        message: "Diese Anfrage wurde bereits erfasst und nicht erneut gesendet.",
+      }, 409);
+    }
+    if (reservation === "limit") {
       return reply(request, {
         ok: false,
         title: "Zu viele Anfragen",
         message: "Die Anfrage wurde nicht gesendet. Bitte versucht es in 15 Minuten erneut oder schreibt an info@artbild-fotografie.de.",
       }, 429);
     }
-    const review = await reviewContact(payload, request);
+    requestId = id;
+    const review = await reviewContact(payload, request, timing?.elapsedMs);
     await sendSmtpMail(env, payload, review, requestId);
     try {
       await updateStoredRequestStatus(db, requestId, "delivered");

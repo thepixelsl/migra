@@ -121,11 +121,10 @@ function readRequestMetadata(request, env, approvedAuthorities) {
 }
 
 async function toWebRequest(request, { headers, url }) {
-  const maxBodyBytes = url.pathname === "/api/agent-availability"
-    ? AGENT_AVAILABILITY_MAX_BODY_BYTES
-    : adminAuthPath(url.pathname)
-      ? MAX_ADMIN_LOGIN_BODY_BYTES
-      : MAX_REQUEST_BODY_BYTES;
+  let maxBodyBytes = MAX_REQUEST_BODY_BYTES;
+  if (url.pathname === "/api/inquiry-start") maxBodyBytes = 0;
+  else if (url.pathname === "/api/agent-availability") maxBodyBytes = AGENT_AVAILABILITY_MAX_BODY_BYTES;
+  else if (adminAuthPath(url.pathname)) maxBodyBytes = MAX_ADMIN_LOGIN_BODY_BYTES;
   const body = request.method === "GET" || request.method === "HEAD"
     ? undefined
     : await readRequestBody(request, maxBodyBytes);
@@ -251,6 +250,8 @@ export async function createBunnyRuntime(options = {}) {
   };
 
   const server = createServer(async (nodeRequest, nodeResponse) => {
+    // Capture arrival before buffering uploads. Never use a client-supplied time.
+    const receivedAt = Date.now();
     let requestUrl;
     try {
       const metadata = readRequestMetadata(nodeRequest, env, approvedAuthorities);
@@ -346,6 +347,7 @@ export async function createBunnyRuntime(options = {}) {
       }
 
       const response = await worker.fetch(request, workerEnv, {
+        receivedAt,
         waitUntil(promise) {
           Promise.resolve(promise).catch((error) => console.error("Background task failed", error));
         },

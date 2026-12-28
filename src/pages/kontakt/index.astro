@@ -206,8 +206,6 @@ const schemaGraph = {
           data-position="main_form"
         >
           <input type="hidden" name="source_path" value="/kontakt/">
-          <input type="hidden" name="form_loaded_at" value="" data-contact-loaded-at>
-          <input type="hidden" name="js_enabled" value="0" data-contact-js>
 
           <div class="contact-form__header">
             <p class="contact-kicker">Formular</p>
@@ -593,9 +591,34 @@ const schemaGraph = {
 
       const contactForm = document.querySelector("[data-contact-form]");
 
+      async function startInquiry(form: HTMLFormElement): Promise<string | null> {
+        // The private Hub preview supplies its own form destination.
+        if (form.action !== new URL("/api/contact", window.location.origin).href) return null;
+
+        // The timing signal is optional. A failed start must never prevent submission.
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 1500);
+        try {
+          const response = await fetch("/api/inquiry-start", {
+            method: "POST",
+            cache: "no-store",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            redirect: "error",
+            signal: controller.signal,
+          });
+          if (!response.ok) return null;
+          const data = await response.json();
+          return typeof data?.token === "string" && data.token.trim() ? data.token : null;
+        } catch {
+          return null;
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
+
       if (contactForm instanceof HTMLFormElement) {
-        const loadedAt = contactForm.querySelector("[data-contact-loaded-at]");
-        const jsEnabled = contactForm.querySelector("[data-contact-js]");
+        let formToken = startInquiry(contactForm);
         const sourcePath = contactForm.querySelector('input[name="source_path"]');
         const requestType = contactForm.querySelector("[data-contact-request-type]");
         const dateField = contactForm.querySelector("[data-contact-date]");
@@ -621,8 +644,6 @@ const schemaGraph = {
           bookingInquiryDraft = null;
         }
 
-        if (loadedAt instanceof HTMLInputElement) loadedAt.value = String(Date.now());
-        if (jsEnabled instanceof HTMLInputElement) jsEnabled.value = "1";
         if (dateField instanceof HTMLInputElement) {
           dateField.min = dateBounds.minDate;
           dateField.max = dateBounds.maxDate;
@@ -783,15 +804,21 @@ const schemaGraph = {
           status.textContent = "Die Anfrage wird gesendet.";
           submit.disabled = true;
 
+          let renewToken = true;
           try {
+            const body = new FormData(contactForm);
+            const token = await formToken;
+            if (token) body.set("form_token", token);
             const response = await fetch(contactForm.action, {
               method: "POST",
-              body: new FormData(contactForm),
+              body,
               headers: {
                 Accept: "application/json",
                 "X-Requested-With": "fetch",
               },
             });
+            // Correcting a validation error is still part of the same inquiry.
+            renewToken = response.status !== 422 && response.status !== 429;
             const data = await response.json();
 
             if (!response.ok || !data.ok) {
@@ -805,8 +832,6 @@ const schemaGraph = {
             status.dataset.state = "success";
             status.textContent = data.message || "Vielen Dank. Eure Anfrage ist angekommen.";
             contactForm.reset();
-            if (loadedAt instanceof HTMLInputElement) loadedAt.value = String(Date.now());
-            if (jsEnabled instanceof HTMLInputElement) jsEnabled.value = "1";
             if (draftNote instanceof HTMLElement) draftNote.hidden = true;
             syncRequestType();
             status.focus();
@@ -835,6 +860,7 @@ const schemaGraph = {
               },
             }));
           } finally {
+            if (renewToken) formToken = startInquiry(contactForm);
             submit.disabled = false;
           }
         });
