@@ -24,6 +24,8 @@ test("the upgraded SMTP adapter preserves TLS, Unicode addresses and buffered at
   assert.equal(configured.host, "smtp.strato.de");
   assert.equal(configured.port, 465);
   assert.equal(configured.secure, true);
+  assert.equal(configured.disableFileAccess, true);
+  assert.equal(configured.disableUrlAccess, true);
   assert.equal(configured.connectionTimeout, 15_000);
   assert.equal(configured.greetingTimeout, 15_000);
   assert.equal(configured.socketTimeout, 20_000);

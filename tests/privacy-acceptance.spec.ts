@@ -16,7 +16,7 @@ async function observe(context: BrowserContext, real = false) {
     const request = route.request();
     const url = new URL(request.url());
     if (["127.0.0.1", "localhost", "artbild-fotografie.de"].includes(url.hostname)) {
-      if (url.pathname === "/api/contact") return route.fulfill({ json: { ok: true, message: "Synthetische Testanfrage bestätigt" } });
+      if (url.pathname === "/api/contact") return route.fulfill({ json: { ok: true, requestId: randomUUID(), message: "Synthetische Testanfrage bestätigt" } });
       if (url.pathname === "/@vite/client") return route.fulfill({contentType: "application/javascript", body: ""});
       if (url.hostname === "artbild-fotografie.de" && process.env.PRIVACY_PRODUCTION_ORIGIN) {
         const response = await route.fetch({ url: (process.env.PRIVACY_LOCAL_ORIGIN || "http://127.0.0.1:4341") + url.pathname + url.search, headers: {...request.headers(), host: new URL(process.env.PRIVACY_LOCAL_ORIGIN || "http://127.0.0.1:4341").host} });
@@ -141,6 +141,21 @@ test("withdrawal while scripts are delayed does not replay queued events", async
   await expect(page.locator('iframe[data-artbild-provider="openai-ads"]')).toHaveCount(0);
 });
 
+test("unconfirmed response keeps the draft and never signals a successful contact", async ({ page, context }) => {
+  await observe(context);
+  await page.goto("/kontakt/");
+  await page.getByRole("button", { name: "NUR NOTWENDIGE", exact: true }).click();
+  await page.evaluate(() => {
+    window.addEventListener("artbild:form_success", () => { document.body.dataset.unexpectedSuccess = "yes"; });
+  });
+  await page.route("**/api/contact", route => route.fulfill({ json: { ok: true, message: "Unbestätigt" } }));
+  await fill(page);
+  await page.locator("[data-contact-submit]").click();
+  await expect(page.locator("[data-contact-status]")).toContainText("nicht bestätigt");
+  await expect(page.locator("#contact-name")).toHaveValue("Privacy Canaryperson");
+  await expect(page.locator("body")).not.toHaveAttribute("data-unexpected-success", "yes");
+});
+
 test("server success counts once, errors and page views never count; cookie lifetimes", async ({ page, context }) => {
   const hits = await observe(context);
   await page.goto("/kontakt/?oppref=synthetic-reference");
@@ -148,7 +163,7 @@ test("server success counts once, errors and page views never count; cookie life
   await settle(page);
   expect(hits.filter(h => h.url === SDK)).toEqual([]);
   let okay = false; let posts = 0;
-  await page.route("**/api/contact", route => { posts++; return route.fulfill({ status: okay ? 200 : 500, json: { ok: okay, message: okay ? "Test bestätigt" : "Testfehler" } }); });
+  await page.route("**/api/contact", route => { posts++; return route.fulfill({ status: okay ? 200 : 500, json: { ok: okay, requestId: okay ? randomUUID() : undefined, message: okay ? "Test bestätigt" : "Testfehler" } }); });
   await fill(page);
   await page.locator('form[data-track-form] button[type="submit"]').click();
   await expect(page.locator("[data-contact-status]")).toContainText("Testfehler");

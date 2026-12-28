@@ -18,6 +18,8 @@ export function createContactMailer(env = process.env) {
       user: username,
       pass: password,
     },
+    disableFileAccess: true,
+    disableUrlAccess: true,
     connectionTimeout: 15_000,
     greetingTimeout: 15_000,
     socketTimeout: 20_000,

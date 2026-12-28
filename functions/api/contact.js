@@ -2,6 +2,7 @@ import {
   contactDateBoundsAt,
   validateContactDate,
 } from "../_contact-date-bounds.js";
+import { reviewContact } from "../_contact-review.js";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -9,7 +10,7 @@ const JSON_HEADERS = {
 };
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
-const MIN_SUBMIT_TIME_MS = 3500;
+const CONTACT_SOURCES = new Set(["/kontakt/", "/fuer-agenten/", "/standesamt-hamburg/"]);
 const MAX_MESSAGE_LENGTH = 1200;
 const MAX_TEXT_LENGTH = 220;
 const MAX_TFP_IMAGES = 3;
@@ -86,24 +87,13 @@ function cleanText(value, maxLength = MAX_TEXT_LENGTH) {
     .slice(0, maxLength);
 }
 
-function normalizeEmail(value) {
-  return cleanText(value, 320).toLowerCase();
-}
-
 function cleanHeaderText(value, maxLength = MAX_TEXT_LENGTH) {
   return cleanText(value, maxLength).replace(/[\r\n]+/g, " ");
 }
 
 function validEmail(value) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-}
-
-function countUrls(value) {
-  return (String(value).match(/https?:\/\/|www\./gi) || []).length;
-}
-
-function hasLineBreak(value) {
-  return /[\r\n]/.test(String(value || ""));
+  return value.length <= 320 && !/[\u0000-\u001f\u007f<>,;:"\\()[\]]/u.test(value)
+    && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
 function currentYear() {
@@ -153,7 +143,7 @@ function formatRequestType(value) {
   return REQUEST_TYPE_LABELS[value] || value || "Nicht angegeben";
 }
 
-function buildMailText(payload, request, requestId) {
+function buildMailText(payload, review, requestId) {
   const submittedAt = new Intl.DateTimeFormat("de-DE", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -162,7 +152,12 @@ function buildMailText(payload, request, requestId) {
   const pagePath = payload.sourcePath || "/kontakt/";
 
   return [
-    "Neue Anfrage über das Kontaktformular",
+    CONTACT_SUBJECT,
+    ...(review.notes.length ? [
+      "",
+      "Interne Hinweise zur Prüfung (automatisch, Irrtum möglich)",
+      ...review.notes.map((note) => "- " + note),
+    ] : []),
     "",
     `Anfrage-ID: ${requestId}`,
     `Zeitpunkt: ${submittedAt}`,
@@ -180,7 +175,7 @@ function buildMailText(payload, request, requestId) {
   ].join("\n");
 }
 
-async function sendSmtpMail(env, payload, request, requestId) {
+async function sendSmtpMail(env, payload, review, requestId) {
   const smtp = configuredSmtp(env);
   if (!smtp) {
     throw new Error("smtp_not_configured");
@@ -199,8 +194,8 @@ async function sendSmtpMail(env, payload, request, requestId) {
       name: cleanHeaderText(payload.name, 120),
       email: payload.email,
     },
-    subject: CONTACT_SUBJECT,
-    text: buildMailText(payload, request, requestId),
+    subject: [...review.labels, CONTACT_SUBJECT].join(" "),
+    text: buildMailText(payload, review, requestId),
     attachments: payload.attachments.map((attachment) => ({
       filename: attachment.filename,
       content: attachment.base64,
@@ -314,6 +309,33 @@ async function parsePayload(request) {
   }
 
   const form = await request.formData();
+  // The honeypot is a hard stop, including when a repeated field is populated.
+  // Never acknowledge delivery, process images or reserve a database slot here.
+  if (form.getAll("website").some((value) => value !== "")) {
+    return {
+      error: "Der Spamschutz hat die Anfrage gestoppt. Es wurde nichts gesendet. Bitte schreibt mir bei Problemen direkt an info@artbild-fotografie.de.",
+      status: 422,
+    };
+  }
+  // Check original values before normalizing whitespace or limiting their size.
+  const textFields = ["name", "email", "request_type", "event_date", "location", "security_year", "message", "privacy"];
+  if (textFields.some((key) => form.getAll(key).length > 1 || (form.has(key) && typeof form.get(key) !== "string"))) {
+    return { error: "Bitte prüft die Angaben im Formular.", status: 422 };
+  }
+  const name = form.get("name") || "";
+  const email = form.get("email") || "";
+  const location = form.get("location") || "";
+  const message = (form.get("message") || "").replace(/\r\n?/g, "\n");
+  if ([name, email, location].some((value) => /[\u0000-\u001f\u007f\u2028\u2029]/u.test(value))) {
+    return { error: "Bitte prüft Name, E-Mail-Adresse und Ort auf Zeilenumbrüche oder Steuerzeichen.", status: 422 };
+  }
+  if (name.length > 120 || location.length > 160 || email.length > 320) {
+    return { error: "Bitte kürzt den Namen, die E-Mail-Adresse oder den Ort.", status: 422 };
+  }
+  if (/[\u0000-\u0008\u000b-\u001f\u007f]/u.test(message)) {
+    return { error: "Bitte entfernt Steuerzeichen aus der Nachricht.", status: 422 };
+  }
+  const source = form.get("source_path");
   const attachmentResult = await collectImageAttachments(form);
   if (attachmentResult.error) {
     return {
@@ -324,30 +346,25 @@ async function parsePayload(request) {
 
   return {
     payload: {
-      name: cleanText(form.get("name")),
-      email: normalizeEmail(form.get("email")),
-      requestType: cleanText(form.get("request_type"), 80),
-      eventDate: cleanText(form.get("event_date"), 20),
-      location: cleanText(form.get("location")),
-      message: String(form.get("message") || "").trim().slice(0, MAX_MESSAGE_LENGTH + 1),
-      securityYear: cleanText(form.get("security_year"), 4),
+      name: cleanText(name),
+      email: email.trim().toLowerCase(),
+      requestType: (form.get("request_type") || "").trim(),
+      eventDate: (form.get("event_date") || "").trim(),
+      location: cleanText(location),
+      message: message.trim(),
+      securityYear: (form.get("security_year") || "").trim(),
       privacy: form.get("privacy") === "yes",
-      website: cleanText(form.get("website"), 500),
       loadedAt: Number(form.get("form_loaded_at") || "0"),
       jsEnabled: form.get("js_enabled") === "1",
-      sourcePath: cleanText(form.get("source_path"), 180),
+      sourcePath: CONTACT_SOURCES.has(source) ? source : "/kontakt/",
       attachments: attachmentResult.attachments || [],
     },
   };
 }
 
 function validate(payload) {
-  if (payload.website) return { spam: true };
   if (!payload.name || payload.name.length < 2) return { error: "Bitte nennt euren Namen." };
   if (!validEmail(payload.email)) return { error: "Bitte tragt eine gültige E-Mail-Adresse ein." };
-  if (hasLineBreak(payload.name) || hasLineBreak(payload.email)) {
-    return { error: "Bitte prüft Name und E-Mail-Adresse." };
-  }
   if (!ALLOWED_REQUEST_TYPES.has(payload.requestType)) return { error: "Bitte wählt aus, worum es geht." };
   if (!payload.location || payload.location.length < 2) return { error: "Bitte nennt den Ort oder die Stadt." };
   if (payload.requestType !== "tfp" && !payload.eventDate) {
@@ -373,9 +390,6 @@ function validate(payload) {
     return { error: `Bitte beantwortet die Sicherheitsfrage mit dem aktuellen Jahr ${currentYear()}.` };
   }
   if (!payload.privacy) return { error: "Bitte bestätigt den Datenschutz-Hinweis." };
-  if (countUrls(payload.message) > 1) {
-    return { error: "Die Nachricht enthält ungewöhnlich viele Links." };
-  }
   const textValues = [payload.name, payload.location, payload.message];
   if (textValues.some((value) => containsUnsafeCharacters(value) || containsCodePattern(value))) {
     return { error: "Bitte entfernt Sonderzeichen oder Code-Fragmente aus der Anfrage." };
@@ -383,10 +397,6 @@ function validate(payload) {
   if (payload.requestType !== "tfp" && payload.attachments.length > 0) {
     return { error: "Bilder können nur bei TFP-Anfragen hochgeladen werden." };
   }
-  if (payload.jsEnabled && payload.loadedAt && Date.now() - payload.loadedAt < MIN_SUBMIT_TIME_MS) {
-    return { spam: true };
-  }
-
   return {};
 }
 
@@ -504,6 +514,7 @@ export async function onRequestPost({ request, env }) {
     parsed = await parsePayload(request);
   } catch {
     return reply(request, {
+      ok: false,
       title: "Kontaktformular",
       message: "Die Anfrage konnte nicht gelesen werden.",
     }, 400);
@@ -511,6 +522,7 @@ export async function onRequestPost({ request, env }) {
 
   if (parsed.error) {
     return reply(request, {
+      ok: false,
       title: "Kontaktformular",
       message: parsed.error,
     }, parsed.status || 400);
@@ -518,13 +530,6 @@ export async function onRequestPost({ request, env }) {
 
   const { payload } = parsed;
   const validation = validate(payload);
-  if (validation.spam) {
-    return reply(request, {
-      ok: true,
-      title: "Vielen Dank",
-      message: "Vielen Dank. Die Anfrage wurde entgegengenommen.",
-    });
-  }
   if (validation.error) {
     return reply(request, {
       ok: false,
@@ -563,10 +568,11 @@ export async function onRequestPost({ request, env }) {
       return reply(request, {
         ok: false,
         title: "Zu viele Anfragen",
-        message: "Bitte wartet einen Moment, bevor ihr erneut sendet.",
+        message: "Die Anfrage wurde nicht gesendet. Bitte versucht es in 15 Minuten erneut oder schreibt an info@artbild-fotografie.de.",
       }, 429);
     }
-    await sendSmtpMail(env, payload, request, requestId);
+    const review = await reviewContact(payload, request);
+    await sendSmtpMail(env, payload, review, requestId);
     try {
       await updateStoredRequestStatus(db, requestId, "delivered");
     } catch (error) {
@@ -576,7 +582,9 @@ export async function onRequestPost({ request, env }) {
     return reply(request, {
       ok: true,
       title: "Danke für eure Anfrage",
-      message: "Vielen Dank. Eure Anfrage ist angekommen. Ich melde mich persönlich bei euch.",
+      message: review.bot
+        ? "Vielen Dank, die Anfrage ist angekommen. Für die weitere Abstimmung bevorzuge ich den persönlichen Kontakt mit der interessierten Person."
+        : "Vielen Dank. Eure Anfrage ist angekommen. Ich melde mich persönlich bei euch.",
       requestId,
     });
   } catch {
@@ -588,7 +596,7 @@ export async function onRequestPost({ request, env }) {
     return reply(request, {
       ok: false,
       title: "Kontaktformular nicht erreichbar",
-      message: "Die Anfrage konnte gerade nicht gespeichert werden. Bitte schreibt direkt an info@artbild-fotografie.de.",
+      message: "Die Anfrage konnte gerade nicht versendet werden. Bitte schreibt direkt an info@artbild-fotografie.de.",
     }, 503);
   }
 }

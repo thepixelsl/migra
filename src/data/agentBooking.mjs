@@ -103,7 +103,7 @@ export const agentWorkflow = [
   "Passendes Paket, Preiszusatz und Leistungsumfang vollständig prüfen.",
   "Ein Wunschdatum über die verlinkte Monats- und Tagesübersicht prüfen. Alternativ stehen der GET-Schnellzugriff und für ein bis drei Wunschdaten die POST-Schnittstelle bereit.",
   agentDateNavigation.resultNotice,
-  "Bei passendem Kalenderstand eine konkrete Buchungsanfrage mit Datum, Ort und gewünschtem Umfang senden.",
+  "Bei passendem Termin die Anfrage mit Datum, Ort und gewünschtem Umfang vorbereiten. Ich bevorzuge den persönlichen Kontakt. Bitte lasst die interessierte Person die Anfrage selbst prüfen und absenden. Wenn eine KI in ihrem Auftrag schreibt, beginnt die Nachricht bitte mit „KI-Anfrage“.",
   "Die persönliche Bestätigung abwarten. Die Terminprüfung allein ist keine Reservierung oder Buchung.",
 ];
 

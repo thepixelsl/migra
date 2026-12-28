@@ -4,7 +4,7 @@ test.beforeEach(async({context,baseURL})=>{
  await context.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin!==new URL(baseURL!).origin) return route.abort();
-  if(url.pathname==='/api/contact') return route.fulfill({json:{ok:true,message:'Synthetischer Versand bestätigt'}});
+  if(url.pathname==='/api/contact') return route.fulfill({json:{ok:true,requestId:'00000000-0000-4000-8000-000000000001',message:'Synthetischer Versand bestätigt'}});
   if(process.env.PRIVACY_LOCAL_ORIGIN){
     const local=process.env.PRIVACY_LOCAL_ORIGIN;
     const options={maxRedirects:0,headers:{...route.request().headers(),host:new URL(local).host}};

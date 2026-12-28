@@ -798,6 +798,10 @@ const schemaGraph = {
               throw new Error(data.message || "Die Anfrage konnte nicht gesendet werden.");
             }
 
+            if (typeof data.requestId !== "string" || !data.requestId.trim()) {
+              throw new Error("Der Versand konnte nicht bestätigt werden. Eure Angaben bleiben hier erhalten. Bitte schreibt mir bei Rückfragen direkt per E-Mail.");
+            }
+
             status.dataset.state = "success";
             status.textContent = data.message || "Vielen Dank. Eure Anfrage ist angekommen.";
             contactForm.reset();
