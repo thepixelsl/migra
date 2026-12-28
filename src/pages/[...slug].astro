@@ -120,7 +120,13 @@ const normalizedContentHtml = sanitizeMigratedHtml(page.contentHtml).replace(
   (_match, attribute, path = "/") => `${attribute}="${path}"`,
 );
 const contentHtml = modernizePrivacyContent(page.path, normalizedContentHtml);
-const contentDateModified = ["/datenschutz/", "/datenschutzerklaerung/"].includes(page.path)
+const isPrivacyPage = ["/datenschutz/", "/datenschutzerklaerung/"].includes(page.path);
+// The legacy route's imported SEO excerpt ends mid-sentence. Use the complete
+// introduction for display while preserving the original metadata.
+const intro = page.path === "/datenschutzerklaerung/"
+  ? [(migratedPages as MigratedPage[]).find(({ path }) => path === "/datenschutz/")!.description]
+  : (page.introParagraphs ?? [page.description]);
+const contentDateModified = isPrivacyPage
   ? "2026-08-17T00:00:00+02:00"
   : page.dateModified;
 const primaryImage = heroImage
@@ -274,7 +280,7 @@ const schemaGraph = {
     </header>
 
     <main>
-      <article class:list={["migrated-article", { "is-gallery": isGallery, "has-image-series": hasGallery && !isSingleImageGallery, "is-post": page.type === "post", "is-nd-filter-table": isNdFilterTablePage, "is-luminance": isLuminancePage }]}>
+      <article class:list={["migrated-article", { "is-privacy": isPrivacyPage, "is-gallery": isGallery, "has-image-series": hasGallery && !isSingleImageGallery, "is-post": page.type === "post", "is-nd-filter-table": isNdFilterTablePage, "is-luminance": isLuminancePage }]}>
         <nav class="migrated-breadcrumb" aria-label="Breadcrumb">
           <a href="/">Startseite</a>
           <span aria-hidden="true">/</span>
@@ -293,7 +299,7 @@ const schemaGraph = {
                   ))
                 : page.title}
             </h1>
-            {(page.introParagraphs ?? [page.description]).map((paragraph) => <p>{paragraph}</p>)}
+            {intro.map((paragraph) => <p>{paragraph}</p>)}
           </div>
 
           {heroImage && (
@@ -567,6 +573,23 @@ const schemaGraph = {
   .migrated-article.is-nd-filter-table .migrated-hero img {
     aspect-ratio: auto;
     object-fit: contain;
+  }
+
+  /* Keep compounds, links and cookie identifiers inside narrow or zoomed views. */
+  .is-privacy {
+    overflow-wrap: anywhere;
+  }
+
+  .is-privacy .migrated-hero > div,
+  .is-privacy .migrated-content > div {
+    min-width: 0;
+  }
+
+  .is-privacy .migrated-content :global(code),
+  .is-privacy .migrated-content :global(a) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: none;
   }
 
   .migrated-content {
