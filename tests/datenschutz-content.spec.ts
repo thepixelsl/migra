@@ -59,7 +59,7 @@ test("privacy page names providers, locations and processed data without infrast
   const main = page.locator("main");
   const mainText = await main.innerText();
 
-  expect(mainText).toContain("Stand: 25. November 2026");
+  expect(mainText).toContain("Stand: 1. Januar 2027");
   expect(mainText).toContain("eine Buchungsanfrage über die Agentenseite vorbereiten");
   expect(mainText).toContain("spätestens nach 30 Minuten verworfen");
   expect(mainText).toContain("Eine Übermittlung an uns erfolgt erst");
@@ -148,6 +148,16 @@ test("both privacy URLs render no obsolete CMS or plugin declaration", async ({
     const mainText = await page.locator("main").innerText();
 
     expect(mainText).toContain("Webhosting bei bunny.net");
+    expect(mainText).toContain("außerhalb des Europäischen Wirtschaftsraums");
+    expect(mainText).toContain("Bunny Shield speichert Sicherheitsereignisse für drei Tage");
+    expect(mainText).toContain("Die gesonderte Aufzeichnung des Anfrageinhalts ist deaktiviert");
+    expect(mainText).toContain("Die Prüfung gilt für eine Stunde");
+    for (const cookie of ["bunny_shield", "bunny_shield_chk"]) {
+      await expect(page.locator("main").getByText(cookie, { exact: true })).toHaveCount(1);
+    }
+    for (const topic of ["metrics", "cookies"]) {
+      await expect(page.locator(`main a[href="https://bunny.net/docs/shield/${topic}"]`)).toHaveCount(1);
+    }
     for (const term of removedLegacyTerms) {
       expect(mainText).not.toContain(term);
     }
